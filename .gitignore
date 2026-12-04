@@ -2,6 +2,24 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # Installed packages (recreated by npm install)
 node_modules/
+
+# AI tool files - personal settings, may contain keys
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md
+.mcp.json
+.cursor/
+.aider*
+.codex/
+.windsurf/
+
+# System and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
