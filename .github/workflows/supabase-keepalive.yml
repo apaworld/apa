@@ -22,11 +22,13 @@ jobs:
           echo "Test failure requested"
           exit 1
 
-      - name: Ping Supabase
+      - name: Ping Supabase (small write)
         run: |
-          code=$(curl -s -o response.txt -w "%{http_code}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/keepalive?select=id&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}")
+          code=$(curl -s -o response.txt -w "%{http_code}" -X POST \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/keepalive_ping" \
+            -H "apikey: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
           echo "HTTP status: $code"
           cat response.txt
           [ "$code" = "200" ]
