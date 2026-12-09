@@ -1969,10 +1969,27 @@ body[data-widget-place="bottom"] #calAsk{bottom:auto;top:76px}
 .wdg .tools button:hover{background:var(--soft);color:var(--ink)}
 .wdg .rz{position:absolute;inset-inline-end:2px;bottom:2px;width:16px;height:16px;cursor:nwse-resize;border:0;background:none;padding:0}
 .wdg .rz::after{content:"";position:absolute;inset-inline-end:3px;bottom:3px;width:8px;height:8px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);border-end-end-radius:3px;opacity:.7}
-.wdg.min{border-radius:50%;padding:0;width:44px;height:44px;justify-content:center}
+.wdg.min{border-radius:50%;padding:0;width:52px;height:52px;justify-content:center;cursor:grab}
+.wdg.min:active{cursor:grabbing}
 .wdg.min > :not(.dot){display:none!important}
-.wdg .dot{display:none;border:0;background:none;width:44px;height:44px;border-radius:50%;cursor:pointer;color:var(--accent);font-size:1.2rem}
+.wdg .dot{display:none;border:0;background:none;width:52px;height:52px;border-radius:50%;cursor:inherit;color:var(--accent);font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;padding:0;line-height:1;touch-action:none}
 .wdg.min .dot{display:block}
+/* help: "?" buttons, the help window and the first-time hint (texts in 4 languages, see HELP below) */
+.wdg .tools button.hlp{font-weight:800;color:var(--accent)}
+.help-dlg{border:1px solid var(--line);border-radius:16px;padding:0;width:min(380px,calc(100vw - 32px));box-shadow:0 18px 50px rgba(20,24,40,.22);color:var(--ink);background:var(--paper)}
+.help-dlg::backdrop{background:rgba(20,24,40,.35)}
+.help-dlg .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}
+.help-dlg h2{margin:0;font-size:1.05rem}
+.help-dlg .hx2{border:0;background:var(--soft);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:1rem;color:var(--ink)}
+.help-dlg ul{margin:0;padding:6px 16px 16px;list-style:none;display:flex;flex-direction:column;gap:10px}
+.help-dlg li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;line-height:1.45}
+.help-dlg li b{flex:0 0 30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.help-tip{position:fixed;z-index:40;max-width:min(300px,calc(100vw - 32px));background:#15171c;color:#fff;border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.help-tip p{margin:0 0 8px}
+.help-tip .row{display:flex;gap:8px;justify-content:flex-end}
+.help-tip button{border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:36px}
+.help-tip .ok{background:#fff;color:#15171c}
+.help-tip .more{background:transparent;color:#a9b4ff}
 .toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));background:#15171c;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:.92rem;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast button{border:0;background:none;color:#a9b4ff;font-weight:700;cursor:pointer;padding:0}
 .calask{position:fixed;z-index:55;inset-inline-end:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(20,24,40,.18);padding:14px 16px}
@@ -2063,9 +2080,9 @@ body[data-widget-place="bottom"] #calAsk{bottom:auto;top:76px}
   <div class="wcl" data-piece="clocks" id="wClocks" aria-label="Other cities"></div>
   <span class="sep" data-piece="weather"></span>
   <span class="pc" data-piece="weather"><button class="wx" id="wWx" aria-label="Open time and place settings"><span id="wWxIc" aria-hidden="true"></span><span><span id="wWxT"></span><small id="wWxD"></small></span></button><button class="hx" data-hide="weather" aria-label="Hide the weather" title="Hide the weather">✕</button></span>
-  <span class="tools"><button id="wSide" aria-label="Move to the other side of the screen" title="Move to the other side">⇆</button><button id="wSize" aria-label="Change the size" title="Change the size">⤢</button><button id="wMin" aria-label="Minimize" title="Minimize">–</button></span>
+  <span class="tools"><button id="wHelp" class="hlp" aria-label="Help: how to use the clock" title="Help">?</button><button id="wSide" aria-label="Move to the other side of the screen" title="Move to the other side">⇆</button><button id="wSize" aria-label="Change the size" title="Change the size">⤢</button><button id="wMin" aria-label="Minimize" title="Minimize">–</button></span>
   <button class="rz" id="wRz" aria-label="Resize: drag, or press to change the size" title="Drag to resize"></button>
-  <button class="dot" id="wDot" aria-label="Show the time and weather widget">🕐</button>
+  <button class="dot" id="wDot" aria-label="Show the time and weather widget"><span id="wDotT">🕐</span></button>
 </div>
 
 <div class="backdrop d" id="locBg" hidden></div>
@@ -2640,12 +2657,20 @@ const LOC = (() => {
     // drag from the grip or from any empty part of the widget
     let drag = null;
     w.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(isSimple() ? ".tools, .dot" : ".hx, .tools, .rz, .dot, #wMain, #wWx, .wchip, .wcm, .wcr, .wtip")) return;   // simple clock: drag from anywhere
-      const r = w.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, id: e.pointerId };
+      const isMin = w.classList.contains("min");   // the small round clock: drag from anywhere on it, a tap opens it
+      if (!isMin && e.target.closest(isSimple() ? ".tools, .dot" : ".hx, .tools, .rz, .dot, #wMain, #wWx, .wchip, .wcm, .wcr, .wtip")) return;   // simple clock: drag from anywhere
+      const r = w.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, dot: isMin };
       w.setPointerCapture(e.pointerId);
     });
-    w.addEventListener("pointermove", (e) => { if (!drag) return; drag.moved = true; w.style.left = (e.clientX - drag.dx) + "px"; w.style.top = (e.clientY - drag.dy) + "px"; });
-    const end = (e) => { if (!drag) return; const r = w.getBoundingClientRect(); if (drag.moved) setPos(r.left, r.top); drag = null; };
+    w.addEventListener("pointermove", (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.moved = true; w.style.left = (e.clientX - drag.dx) + "px"; w.style.top = (e.clientY - drag.dy) + "px"; });
+    let dotTapAt = 0;
+    const openFromDot = () => setSize(L.w.prev && L.w.prev !== "min" ? L.w.prev : "m");
+    const end = (e) => {
+      if (!drag) return; const r = w.getBoundingClientRect();
+      if (drag.moved) setPos(r.left, r.top);
+      else if (drag.dot && e.type === "pointerup") { dotTapAt = Date.now(); openFromDot(); }   // a tap on the round clock opens it
+      drag = null;
+    };
     w.addEventListener("pointerup", end); w.addEventListener("pointercancel", end);
     $("wGrip").addEventListener("keydown", (e) => {
       const st = e.shiftKey ? 40 : 10, r = w.getBoundingClientRect();
@@ -2664,7 +2689,11 @@ const LOC = (() => {
     $("wSize").onclick = () => setSize(SIZES[(SIZES.indexOf(L.w.size) + 1) % 3]);
     $("wSide").onclick = () => { const r = w.getBoundingClientRect(); setPos(innerWidth - r.right, r.top); };   // mirror to the other side
     $("wMin").onclick = () => { L.w.prev = L.w.size; setSize("min"); $("wDot").focus(); };
-    $("wDot").onclick = () => { setSize(L.w.prev && L.w.prev !== "min" ? L.w.prev : "m"); };
+    $("wDot").onclick = () => { if (Date.now() - dotTapAt < 500) return; openFromDot(); };   // keyboard (Enter, Space); a pointer tap is handled above
+    // the round clock shows the real time, in the same format and digits as the big clock (without AM/PM, to fit)
+    const dotTime = () => { const t = ($("wTime").textContent || "").replace(/\s*[^\d\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF\u0E50-\u0E59:.h\u2066-\u2069 ]+$/u, "").trim();
+      $("wDotT").textContent = /\d|[\u0660-\u0669\u06F0-\u06F9]/.test(t) ? t : "🕐"; $("wDot").title = $("wTime").textContent; };
+    new MutationObserver(dotTime).observe($("wTime"), { childList: true, characterData: true, subtree: true }); dotTime();
     $("wMain").onclick = () => { if (!isSimple()) open(); }; $("wWx").onclick = () => openSetting("lTemp");   // the main weather opens the °C / °F units
     w.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => hidePiece(b.dataset.hide));
     addEventListener("resize", place);
@@ -2936,6 +2965,110 @@ document.getElementById("placeOpen").addEventListener("click", () => LOC.open())
 LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} });
 </script>
 <script>
+/* HELP: "?" button on the clock widget, a help window, and a one-time hint "You can move this clock".
+   Texts follow the page language (en, fr, zh, ar; Arabic right-to-left) and the device (phone = touch, computer = mouse).
+   Tips can be turned off with localStorage apa_tips_off = "1" (a Settings switch comes later). */
+(function () {
+  const TXT = {
+    en: { help: "Help", aria: "Help: how to use the clock", title: "How to use the clock", close: "Close", ok: "Got it",
+      hint: "You can move this clock. Tap ? for help.",
+      movePc: "Drag the clock by an empty area, or by ⠿, to move it.", movePh: "Press and hold the clock, then slide your finger to move it.",
+      sizePc: "Drag the bottom corner, or press ⤢, to change the size.", sizePh: "Press ⤢ to change the size.",
+      side: "⇆ moves it to the other side of the screen.",
+      min: "– turns it into a small round clock that shows the time. Tap it to open it again, or drag it to move it.",
+      hide: "✕ hides one part (time, date, place, weather). You can bring it back in Time and place.",
+      open: "Tap the time to open the Time and place settings.",
+      keys: "With the keyboard: select ⠿, then use the arrow keys." },
+    fr: { help: "Aide", aria: "Aide : comment utiliser l’horloge", title: "Comment utiliser l’horloge", close: "Fermer", ok: "Compris",
+      hint: "Vous pouvez déplacer cette horloge. Touchez ? pour l’aide.",
+      movePc: "Faites glisser l’horloge par une zone vide, ou par ⠿, pour la déplacer.", movePh: "Appuyez longuement sur l’horloge, puis faites glisser votre doigt pour la déplacer.",
+      sizePc: "Faites glisser le coin du bas, ou appuyez sur ⤢, pour changer la taille.", sizePh: "Appuyez sur ⤢ pour changer la taille.",
+      side: "⇆ la place de l’autre côté de l’écran.",
+      min: "– la réduit en une petite horloge ronde qui affiche l’heure. Touchez-la pour la rouvrir, ou faites-la glisser pour la déplacer.",
+      hide: "✕ masque une partie (heure, date, lieu, météo). Vous pouvez la réafficher dans Heure et lieu.",
+      open: "Touchez l’heure pour ouvrir les réglages Heure et lieu.",
+      keys: "Au clavier : sélectionnez ⠿, puis utilisez les flèches." },
+    zh: { help: "帮助", aria: "帮助：如何使用时钟", title: "如何使用时钟", close: "关闭", ok: "知道了",
+      hint: "您可以移动这个时钟。点按 ? 查看帮助。",
+      movePc: "拖动时钟的空白处或 ⠿ 即可移动。", movePh: "长按时钟，然后滑动手指即可移动。",
+      sizePc: "拖动底部角落，或点按 ⤢，即可调整大小。", sizePh: "点按 ⤢ 即可调整大小。",
+      side: "⇆ 将它移到屏幕的另一侧。",
+      min: "– 将它缩小为显示时间的圆形小时钟。点按即可重新打开，拖动即可移动。",
+      hide: "✕ 隐藏某一部分（时间、日期、地点、天气）。可在“时间和地点”中恢复显示。",
+      open: "点按时间即可打开“时间和地点”设置。",
+      keys: "使用键盘：选中 ⠿，然后按方向键。" },
+    ar: { help: "مساعدة", aria: "مساعدة: كيفية استخدام الساعة", title: "كيفية استخدام الساعة", close: "إغلاق", ok: "حسنًا",
+      hint: "يمكنك تحريك هذه الساعة. اضغط ? للمساعدة.",
+      movePc: "اسحب الساعة من مساحة فارغة، أو من ⠿، لتحريكها.", movePh: "اضغط مطولًا على الساعة، ثم حرّك إصبعك لنقلها.",
+      sizePc: "اسحب الزاوية السفلية، أو اضغط ⤢، لتغيير الحجم.", sizePh: "اضغط ⤢ لتغيير الحجم.",
+      side: "⇆ ينقلها إلى الجانب الآخر من الشاشة.",
+      min: "– يصغّرها إلى ساعة دائرية صغيرة تعرض الوقت. اضغط عليها لفتحها من جديد، أو اسحبها لتحريكها.",
+      hide: "✕ يخفي جزءًا (الوقت، التاريخ، المكان، الطقس). يمكنك إظهاره من جديد في «الوقت والمكان».",
+      open: "اضغط على الوقت لفتح إعدادات «الوقت والمكان».",
+      keys: "باستخدام لوحة المفاتيح: حدّد ⠿، ثم استخدم الأسهم." }
+  };
+  const $h = (id) => document.getElementById(id);
+  const T = () => TXT[(document.documentElement.lang || "en").slice(0, 2)] || TXT.en;
+  const phone = () => { try { return matchMedia("(pointer: coarse)").matches; } catch { return false; } };
+  const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const wdg = $h("wdg"), btn = $h("wHelp");
+  if (!wdg || !btn) return;
+
+  // the help window
+  const dlg = document.createElement("dialog"); dlg.className = "help-dlg"; dlg.setAttribute("aria-labelledby", "helpTitle");
+  document.body.appendChild(dlg);
+  function fill() {
+    const t = T(), simple = wdg.classList.contains("simple"), ph = phone();
+    dlg.dir = document.documentElement.dir || "ltr";
+    dlg.textContent = "";
+    const hd = document.createElement("div"); hd.className = "hd";
+    const h = document.createElement("h2"); h.id = "helpTitle"; h.textContent = t.title;
+    const x = document.createElement("button"); x.className = "hx2"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", t.close); x.onclick = () => dlg.close();
+    hd.append(h, x);
+    const rows = [["⠿", ph ? t.movePh : t.movePc]];
+    if (!simple) rows.push(["⤢", ph ? t.sizePh : t.sizePc]);
+    rows.push(["⇆", t.side], ["–", t.min]);
+    if (!simple) rows.push(["✕", t.hide], ["🕐", t.open]);
+    if (!ph) rows.push(["⌨", t.keys]);
+    const ul = document.createElement("ul");
+    rows.forEach(([ic, tx]) => { const li = document.createElement("li"); const b = document.createElement("b"); b.setAttribute("aria-hidden", "true"); b.textContent = ic; const s = document.createElement("span"); s.textContent = tx; li.append(b, s); ul.appendChild(li); });
+    dlg.append(hd, ul);
+  }
+  function openHelp() { hideHint(true); fill(); try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); } }
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // tap outside closes
+  dlg.addEventListener("close", () => { try { btn.focus({ preventScroll: true }); } catch {} });
+  btn.addEventListener("click", (e) => { e.stopPropagation(); openHelp(); });
+  function label() { const t = T(); btn.setAttribute("aria-label", t.aria); btn.title = t.help; }
+  label();
+
+  // the one-time hint next to the clock
+  let tip = null, dismissed = false;   // dismissed: closed for this visit only
+  function hideHint(done) { if (tip) { tip.remove(); tip = null; } dismissed = true; if (done) set("apa_tip_wdg", "1"); }
+  function showHint() {
+    if (get("apa_tips_off") === "1" || get("apa_tip_wdg") === "1" || tip || dismissed) return;
+    if (wdg.hidden || wdg.classList.contains("min")) return;
+    const r = wdg.getBoundingClientRect(); if (!r.width) return;
+    const t = T();
+    tip = document.createElement("div"); tip.className = "help-tip"; tip.setAttribute("role", "status"); tip.dir = document.documentElement.dir || "ltr";
+    const p = document.createElement("p"); p.textContent = t.hint;
+    const row = document.createElement("div"); row.className = "row";
+    const more = document.createElement("button"); more.type = "button"; more.className = "more"; more.textContent = t.help; more.onclick = openHelp;
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "ok"; ok.textContent = t.ok; ok.onclick = () => hideHint(true);
+    row.append(more, ok); tip.append(p, row); document.body.appendChild(tip);
+    const tr = tip.getBoundingClientRect(), gap = 10;
+    const top = r.top > tr.height + gap + 8 ? r.top - tr.height - gap : Math.min(innerHeight - tr.height - 8, r.bottom + gap);
+    const left = Math.max(8, Math.min(innerWidth - tr.width - 8, r.left + r.width / 2 - tr.width / 2));
+    tip.style.top = top + "px"; tip.style.left = left + "px";
+  }
+  setTimeout(showHint, 1500);
+  new MutationObserver(() => { if (!tip) setTimeout(showHint, 600); }).observe(wdg, { attributes: true, attributeFilter: ["hidden", "class"] });
+  wdg.addEventListener("pointerdown", () => hideHint(false));   // starting to move it hides the hint (it shows again next visit until "Got it")
+  addEventListener("resize", () => hideHint(false));
+  new MutationObserver(() => { label(); if (dlg.open) fill(); if (tip) { tip.remove(); tip = null; showHint(); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+})();
+
 /* BETA badge and notice: the number comes from version.js; the notice shows on the first visit and again after each new version */
 (function () {
   const V = window.APA_VERSION || { stage: "BETA", v: "1.0", date: "", notes: [] };
