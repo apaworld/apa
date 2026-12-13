@@ -276,6 +276,7 @@ const T = {
     reg_h1:"Créez votre compte APA",
     reg_lede:"APA trouve pour vous des offres d'emploi réelles, à partir de vos compétences ou de votre CV.",
     reg_name:"Prénom", reg_email:"E-mail", r_name_ph:"Jean", r_email_ph:"jean@exemple.fr",
+    need_name:"Entrez votre prénom.", bad_email:"Entrez une adresse e-mail valide (ex. nom@domaine.com).",
     reg_lock:"🔒 Aucune donnée n'est enregistrée sans votre confirmation explicite.",
     reg_btn:"Créer mon compte APA →",
     step_mode:"✓ Compte › 2. Vos compétences › 3. Résultats",
@@ -330,6 +331,7 @@ const T = {
     reg_h1:"Create your APA account",
     reg_lede:"APA finds real job offers for you, from your skills or your CV.",
     reg_name:"First name", reg_email:"Email", r_name_ph:"John", r_email_ph:"john@example.com",
+    need_name:"Enter your first name.", bad_email:"Enter a valid email address (e.g. name@domain.com).",
     reg_lock:"🔒 Nothing is saved without your explicit confirmation.",
     reg_btn:"Create my APA account →",
     step_mode:"✓ Account › 2. Your skills › 3. Results",
@@ -464,7 +466,10 @@ function show(id){
 window.show = show;
 
 window.goMode = function(){
-  state.name=$("r-name").value.trim(); state.email=$("r-email").value.trim();
+  const name=$("r-name").value.trim(); const email=$("r-email").value.trim();
+  if(!name){ alert(t("need_name")); $("r-name").focus(); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ alert(t("bad_email")); $("r-email").focus(); return; }
+  state.name=name; state.email=email;
   $("hello").textContent = state.name ? t("mode_hello").replace("{name}",state.name) : t("mode_h1");
   show("s-mode");
 };
