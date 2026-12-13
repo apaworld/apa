@@ -596,6 +596,21 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 /* register: Enter submits */
 ["r-name","r-email"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); goMode(); } }));
 
+/* CV drag & drop */
+(function(){
+  const dz=$("dropzone"); if(!dz) return;
+  const stop=e=>{ e.preventDefault(); e.stopPropagation(); };
+  ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{ stop(e); dz.style.borderColor="var(--brand)"; dz.style.background="#f0f1ff"; }));
+  ["dragleave","dragend"].forEach(ev=>dz.addEventListener(ev,e=>{ stop(e); dz.style.borderColor=""; dz.style.background=""; }));
+  dz.addEventListener("drop",e=>{ stop(e); dz.style.borderColor=""; dz.style.background="";
+    const f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) handleCV(f);
+  });
+  // stop the browser from opening a PDF if it misses the zone
+  window.addEventListener("dragover",e=>e.preventDefault());
+  window.addEventListener("drop",e=>e.preventDefault());
+})();
+
 applyStatic(); // initial render
 </script>
 </body>
