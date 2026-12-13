@@ -2,8 +2,9 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 6 * * *"   # every day at 06:17 UTC
-  workflow_dispatch:         # manual "Run workflow" button for testing
+    - cron: "17 6 * * *"           # main daily run at 06:17 UTC (sends the OK notification)
+    - cron: "17 0,12,18 * * *"     # extra runs for activity (silent unless they fail)
+  workflow_dispatch:                # manual "Run workflow" button for testing
     inputs:
       test_failure:
         description: "Simulate a failure (to test the FAILED alert)"
@@ -33,8 +34,18 @@ jobs:
           cat response.txt
           [ "$code" = "200" ]
 
+      - name: Read from Supabase (extra activity)
+        continue-on-error: true
+        run: |
+          code=$(curl -s -o read.txt -w "%{http_code}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/keepalive?select=*&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}")
+          echo "Read HTTP status: $code"
+          cat read.txt
+          [ "$code" = "200" ] || echo "::warning::Read request returned HTTP $code (write still worked)"
+
       - name: Notify OK
-        if: success()
+        if: success() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * *')
         run: |
           curl -s -H "Title: Supabase keep-alive OK" -H "Tags: white_check_mark" \
             -d "Apaworld database ping: HTTP 200" \
