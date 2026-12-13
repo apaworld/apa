@@ -423,7 +423,7 @@ function renderCountries(){
   listEl.innerHTML="";
   const arr=CO.map(([code])=>[code,coName(code)]).sort((a,b)=>a[1].localeCompare(b[1],lang));
   arr.forEach(([code,name])=>{
-    const row=document.createElement("label"); row.className="dd-row"; row.dataset.name=name.toLowerCase();
+    const row=document.createElement("label"); row.className="dd-row"; row.dataset.name=deburr(name);
     const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=state.countries.includes(code);
     cb.onchange=()=>{
       if(cb.checked){ if(!state.countries.includes(code)) state.countries.push(code); }
@@ -440,10 +440,11 @@ function updateCountrySummary(){
   const n=state.countries.length, el=$("country-summary");
   el.textContent = n===0 ? t("country_choose") : (n===1 ? coName(state.countries[0]) : t("country_n").replace("{n}",n));
 }
-function filterCountries(){
-  const q=$("country-search").value.toLowerCase();
+const deburr=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+window.filterCountries=function(){
+  const q=deburr($("country-search").value);
   $("country-list").querySelectorAll(".dd-row").forEach(r=>{ r.style.display=r.dataset.name.includes(q)?"":"none"; });
-}
+};
 window.toggleDD=function(e){ e.stopPropagation(); $("country-panel").classList.toggle("hidden"); };
 document.addEventListener("click",e=>{ const dd=$("country-dd"); if(dd&&!dd.contains(e.target)) $("country-panel").classList.add("hidden"); });
 function updateCityState(){
