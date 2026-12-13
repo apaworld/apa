@@ -1,0 +1,3 @@
+# Cloudflare Pages: always revalidate so visitors get the latest version
+/*
+  Cache-Control: no-cache

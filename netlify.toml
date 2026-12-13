@@ -10,3 +10,9 @@
   for = "/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Same address on Netlify and Cloudflare: /api/... runs the Netlify function
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200

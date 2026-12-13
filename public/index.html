@@ -564,7 +564,7 @@ window.doSearch=async function(){
   const minDelay=new Promise(r=>setTimeout(r,2600));
   try{
     const reqs=countries.map(cc=>{
-      let u=`/.netlify/functions/jobs-adzuna?q=${encodeURIComponent(q)}&country=${cc}`;
+      let u=`/api/jobs-adzuna?q=${encodeURIComponent(q)}&country=${cc}`;
       if(city) u+=`&where=${encodeURIComponent(city)}`;
       return fetch(u).then(r=>r.json()).then(d=>({cc,d})).catch(()=>({cc,d:null}));
     });
