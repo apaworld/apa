@@ -5,6 +5,27 @@ import { getScope, result, fail, missingKeys, fetchWithTimeout, env, clip, readB
 
 const SOURCE = "jobs-adzuna";
 
+// Adzuna returns salary as annual for permanent roles, but hourly for many temp/interim roles.
+// Detect which and label in French. Below ~300 means an hourly rate, not a yearly wage.
+const frNum = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+function formatSalary(j) {
+  const min = j.salary_min, max = j.salary_max || j.salary_min;
+  if (!min) return null;
+  const est = j.salary_is_predicted === "1" ? " (estimé)" : "";
+  if (min < 300) {
+    const lo = min.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+    const hi = max.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+    return `${lo === hi ? lo : lo + "–" + hi} €/h${est}`;
+  }
+  return `${frNum(min) === frNum(max) ? frNum(min) : frNum(min) + "–" + frNum(max)} €/an${est}`;
+}
+// Translate Adzuna's English contract fields to plain French labels.
+function frContract(j) {
+  const map = { permanent: "CDI", contract: "CDD / Intérim", full_time: "Temps plein", part_time: "Temps partiel" };
+  const parts = [j.contract_type, j.contract_time].filter(Boolean).map(v => map[v] || null).filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}
+
 export default async (req) => {
   const started = Date.now();
   const url = new URL(req.url);
@@ -30,9 +51,9 @@ export default async (req) => {
       date: j.created || null,
       url: j.redirect_url || null,
       extra: {
-        salary: j.salary_min ? `${Math.round(j.salary_min)}–${Math.round(j.salary_max || j.salary_min)} € / year${j.salary_is_predicted === "1" ? " (estimated)" : ""}` : null,
-        contract: [j.contract_type, j.contract_time].filter(Boolean).join(", ") || null,
-        category: j.category?.label || null,
+        salary: formatSalary(j),
+        contract: frContract(j),
+        category: (j.category?.label && j.category.label !== "Unknown") ? j.category.label : null,
         summary: clip(j.description, 240)
       }
     }));
