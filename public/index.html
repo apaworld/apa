@@ -80,6 +80,13 @@
   .edit-note{font-size:12.5px;color:var(--brand-ink);background:var(--brand-soft);border:1px solid #dfe3fd;
     padding:8px 12px;border-radius:10px;margin:0 0 14px;display:inline-block}
 
+  .cboxes{display:flex;flex-wrap:wrap;gap:8px}
+  .chk{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+    font-size:13.5px;font-weight:600;color:#3b4050;cursor:pointer;background:#fff;user-select:none}
+  .chk input{width:15px;height:15px;accent-color:var(--brand);margin:0}
+  .chk.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  input:disabled{background:#f3f4f8;color:#9aa0b0;cursor:not-allowed}
   .drop{border:1.5px dashed #c6cbe4;border-radius:14px;padding:30px 20px;text-align:center;background:#fafbff;cursor:pointer}
   .drop:hover{border-color:var(--brand);background:#f5f6ff}
   .drop .ico{font-size:30px}
@@ -195,14 +202,13 @@
     <div class="steps" data-k="step_kw"></div>
     <h1 id="kw-title"></h1>
     <p class="lede" id="kw-lede"></p>
-    <div class="row" style="margin-bottom:18px">
-      <div style="flex:0 0 200px">
-        <label class="fl" for="country" data-k="loc_country"></label>
-        <select id="country" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;font-size:15px;background:#fff;color:var(--ink)"></select>
-      </div>
-      <div>
+    <div style="margin-bottom:18px">
+      <label class="fl" data-k="loc_country"></label>
+      <div id="country-box" class="cboxes"></div>
+      <div style="margin-top:14px;max-width:360px">
         <label class="fl" for="city" data-k="loc_city"></label>
         <input type="text" id="city" value="Lyon" autocomplete="off">
+        <div class="hint" id="city-hint"></div>
       </div>
     </div>
     <div class="edit-note" data-k="edit_note"></div>
@@ -274,7 +280,9 @@ const T = {
     kw_title_cv:"APA a lu votre CV",
     kw_lede_cv:"Voici les mots-clés extraits de votre CV. Vérifiez-les, modifiez-les ou ajoutez-en — rien n'est définitif.",
     edit_note:"✏️ Cliquez sur un mot-clé pour le modifier · ✕ pour le retirer",
-    loc_country:"Pays", loc_city:"Ville", city_ph:"Ville (ex. Lyon) — vide = tout le pays",
+    loc_country:"Pays (cochez-en plusieurs si besoin)", loc_city:"Ville", city_ph:"Ville (ex. Lyon) — vide = tout le pays",
+    city_hint:"Vide = tout le pays.", city_hint_multi:"Plusieurs pays sélectionnés → recherche dans chaque pays entier (ville ignorée).",
+    need_country:"Choisissez au moins un pays.",
     place_nearby:" et environs", place_country:"dans tout le pays",
     kw_input_ph:"Ajouter un mot-clé (ex. chauffeur, cariste…)",
     add_btn:"+ Ajouter",
@@ -325,7 +333,9 @@ const T = {
     kw_title_cv:"APA read your CV",
     kw_lede_cv:"Here are the keywords extracted from your CV. Check them, edit them or add more — nothing is final.",
     edit_note:"✏️ Click a keyword to edit it · ✕ to remove it",
-    loc_country:"Country", loc_city:"City", city_ph:"City (e.g. Lyon) — empty = whole country",
+    loc_country:"Country (tick several if needed)", loc_city:"City", city_ph:"City (e.g. Lyon) — empty = whole country",
+    city_hint:"Empty = whole country.", city_hint_multi:"Several countries selected → nationwide search in each (city ignored).",
+    need_country:"Pick at least one country.",
     place_nearby:" and nearby", place_country:"nationwide",
     kw_input_ph:"Add a keyword (e.g. driver, warehouse…)",
     add_btn:"+ Add",
@@ -355,11 +365,11 @@ const T = {
 // translate French server tokens when showing English
 const TOK = {"/an":"/yr","/h":"/hr","(estimé)":"(est.)","Temps plein":"Full-time","Temps partiel":"Part-time","CDI":"Permanent","CDD / Intérim":"Fixed-term / Temp"};
 // Countries Adzuna supports: [code, French name, English name]
-const CO = [["fr","France","France"],["be","Belgique","Belgium"],["ch","Suisse","Switzerland"],["de","Allemagne","Germany"],["es","Espagne","Spain"],["it","Italie","Italy"],["nl","Pays-Bas","Netherlands"],["at","Autriche","Austria"],["ie","Irlande","Ireland"],["pl","Pologne","Poland"],["gb","Royaume-Uni","United Kingdom"],["ca","Canada","Canada"],["us","États-Unis","United States"],["au","Australie","Australia"],["nz","Nouvelle-Zélande","New Zealand"],["in","Inde","India"],["sg","Singapour","Singapore"],["za","Afrique du Sud","South Africa"],["br","Brésil","Brazil"],["mx","Mexique","Mexico"]];
+const CO = [["fr","France","France"],["be","Belgique","Belgium"],["ch","Suisse","Switzerland"],["de","Allemagne","Germany"],["es","Espagne","Spain"],["it","Italie","Italy"],["nl","Pays-Bas","Netherlands"],["at","Autriche","Austria"],["pl","Pologne","Poland"],["gb","Royaume-Uni","United Kingdom"],["ca","Canada","Canada"],["us","États-Unis","United States"],["au","Australie","Australia"],["nz","Nouvelle-Zélande","New Zealand"],["in","Inde","India"],["sg","Singapour","Singapore"],["za","Afrique du Sud","South Africa"],["br","Brésil","Brazil"],["mx","Mexique","Mexico"]];
 function trTokens(s){ if(lang!=="en"||!s) return s; let o=String(s); for(const k in TOK) o=o.split(k).join(TOK[k]); return o; }
 
 let lang = "fr";
-const state = { name:"", email:"", mode:null, keywords:[], lastData:null, kwMode:"kw", placeLabel:"" };
+const state = { name:"", email:"", mode:null, keywords:[], lastData:null, kwMode:"kw", placeLabel:"", countries:["fr"] };
 const $ = id => document.getElementById(id);
 const t = k => (T[lang][k] ?? "");
 
@@ -390,12 +400,30 @@ window.setLang = function(l){
   applyStatic();
 };
 
+function coName(code){ const r=CO.find(c=>c[0]===code); return r?(lang==="en"?r[2]:r[1]):code; }
 function renderCountries(){
-  const sel=$("country"); if(!sel) return;
-  const cur=sel.value||"fr";
-  sel.innerHTML="";
-  CO.forEach(([code,fr,en])=>{ const o=document.createElement("option"); o.value=code; o.textContent=(lang==="en"?en:fr); sel.appendChild(o); });
-  sel.value=cur;
+  const box=$("country-box"); if(!box) return;
+  box.innerHTML="";
+  const list=CO.map(([code])=>[code, coName(code)]).sort((a,b)=>a[1].localeCompare(b[1],lang));
+  list.forEach(([code,name])=>{
+    const on=state.countries.includes(code);
+    const lab=document.createElement("label"); lab.className="chk"+(on?" on":"");
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=on;
+    cb.onchange=()=>{
+      if(cb.checked){ if(!state.countries.includes(code)) state.countries.push(code); }
+      else state.countries=state.countries.filter(c=>c!==code);
+      lab.classList.toggle("on",cb.checked); updateCityState();
+    };
+    const sp=document.createElement("span"); sp.textContent=name;
+    lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
+  });
+  updateCityState();
+}
+function updateCityState(){
+  const single = state.countries.length===1;
+  const city=$("city"); if(!city) return;
+  city.disabled = !single;
+  $("city-hint").textContent = single ? t("city_hint") : t("city_hint_multi");
 }
 function show(id){
   ["s-register","s-mode","s-cv","s-kw","s-loading","s-results"].forEach(s=>$(s).classList.add("hidden"));
@@ -469,19 +497,35 @@ window.doSearch=async function(){
   state.keywords=state.keywords.filter(k=>k&&k.trim());
   if(state.keywords.length===0){ alert(t("need_kw")); return; }
   const q=state.keywords.join(" ");
-  const country=$("country").value; const city=$("city").value.trim();
-  const coName=(CO.find(c=>c[0]===country)||[,"",""])[lang==="en"?2:1];
-  state.placeLabel = city ? (city + t("place_nearby")) : t("place_country")+" "+coName;
+  const countries=state.countries.slice();
+  if(countries.length===0){ alert(t("need_country")); return; }
+  const single=countries.length===1;
+  const city=single ? $("city").value.trim() : "";
+  // place label
+  if(single){ state.placeLabel = city ? (city + t("place_nearby")) : t("place_country")+" "+coName(countries[0]); }
+  else { state.placeLabel = countries.map(coName).join(", "); }
+
   show("s-loading");
   let i=0; const subs=t("loads"); $("load-sub").textContent=subs[0];
   const timer=setInterval(()=>{ i=(i+1)%subs.length; $("load-sub").textContent=subs[i]; },1100);
   const minDelay=new Promise(r=>setTimeout(r,2600));
   try{
-    let u=`/.netlify/functions/jobs-adzuna?q=${encodeURIComponent(q)}&country=${country}`;
-    if(city) u+=`&where=${encodeURIComponent(city)}`;
-    const req=fetch(u).then(r=>r.json());
-    const [data]=await Promise.all([req,minDelay]); clearInterval(timer);
-    state.lastData=data; renderResults(data);
+    const reqs=countries.map(cc=>{
+      let u=`/.netlify/functions/jobs-adzuna?q=${encodeURIComponent(q)}&country=${cc}`;
+      if(city) u+=`&where=${encodeURIComponent(city)}`;
+      return fetch(u).then(r=>r.json()).then(d=>({cc,d})).catch(()=>({cc,d:null}));
+    });
+    const [results]=await Promise.all([Promise.all(reqs),minDelay]); clearInterval(timer);
+    // merge
+    let items=[]; let anyOk=false; let firstErr=null;
+    results.forEach(({cc,d})=>{
+      if(d&&d.ok){ anyOk=true; (d.items||[]).forEach(it=>{ it.__co=coName(cc); }); items=items.concat(d.items||[]); }
+      else if(d&&d.ok===false&&!firstErr){ firstErr=d; }
+    });
+    items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+    const capped=items.slice(0,40);
+    const merged = anyOk ? {ok:true, items:capped, count:capped.length, __multi:!single} : (firstErr||{ok:false});
+    state.lastData=merged; renderResults(merged);
   }catch(e){ clearInterval(timer); state.lastData={__err:t("err_search")}; renderResults(state.lastData); }
 };
 
@@ -501,6 +545,7 @@ function renderResults(data){
   if(items.length===0){ box.innerHTML=`<div class="err">${t("none")}</div>`; return; }
   items.forEach(j=>{
     const e=j.extra||{}; const tags=[];
+    if(j.__co && data.__multi) tags.push(`<span class="tag" style="background:#eef0fe;color:#2534c9">📍 ${esc(j.__co)}</span>`);
     if(e.salary) tags.push(`<span class="tag sal">💶 ${esc(trTokens(e.salary))}</span>`);
     if(e.contract) tags.push(`<span class="tag">${esc(trTokens(e.contract))}</span>`);
     if(e.category) tags.push(`<span class="tag">${esc(e.category)}</span>`);
