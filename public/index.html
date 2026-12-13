@@ -195,6 +195,16 @@
     <div class="steps" data-k="step_kw"></div>
     <h1 id="kw-title"></h1>
     <p class="lede" id="kw-lede"></p>
+    <div class="row" style="margin-bottom:18px">
+      <div style="flex:0 0 200px">
+        <label class="fl" for="country" data-k="loc_country"></label>
+        <select id="country" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;font-size:15px;background:#fff;color:var(--ink)"></select>
+      </div>
+      <div>
+        <label class="fl" for="city" data-k="loc_city"></label>
+        <input type="text" id="city" value="Lyon" autocomplete="off">
+      </div>
+    </div>
     <div class="edit-note" data-k="edit_note"></div>
     <div class="chips" id="chips"></div>
     <div class="addrow">
@@ -264,6 +274,8 @@ const T = {
     kw_title_cv:"APA a lu votre CV",
     kw_lede_cv:"Voici les mots-clés extraits de votre CV. Vérifiez-les, modifiez-les ou ajoutez-en — rien n'est définitif.",
     edit_note:"✏️ Cliquez sur un mot-clé pour le modifier · ✕ pour le retirer",
+    loc_country:"Pays", loc_city:"Ville", city_ph:"Ville (ex. Lyon) — vide = tout le pays",
+    place_nearby:" et environs", place_country:"dans tout le pays",
     kw_input_ph:"Ajouter un mot-clé (ex. chauffeur, cariste…)",
     add_btn:"+ Ajouter",
     consent_bold:"J'autorise APA à enregistrer mon profil",
@@ -274,7 +286,7 @@ const T = {
     loads:["Connexion aux offres d'emploi en temps réel","Analyse de vos mots-clés","Comparaison avec les offres de Lyon","Classement des meilleures correspondances"],
     step_res:"✓ Compte › ✓ Compétences › 3. Résultats",
     res_title:"Offres trouvées pour vous",
-    res_sub:"{hi}voici des offres réelles correspondant à : {kw} — Lyon et 20 km autour.",
+    res_sub:"{hi}voici des offres réelles correspondant à « {kw} » — {place}.",
     res_hi:"{name}, ",
     attrib:"Offres fournies par Jobs by Adzuna · recherche en direct",
     backlink:"← Modifier mes mots-clés et relancer",
@@ -313,6 +325,8 @@ const T = {
     kw_title_cv:"APA read your CV",
     kw_lede_cv:"Here are the keywords extracted from your CV. Check them, edit them or add more — nothing is final.",
     edit_note:"✏️ Click a keyword to edit it · ✕ to remove it",
+    loc_country:"Country", loc_city:"City", city_ph:"City (e.g. Lyon) — empty = whole country",
+    place_nearby:" and nearby", place_country:"nationwide",
     kw_input_ph:"Add a keyword (e.g. driver, warehouse…)",
     add_btn:"+ Add",
     consent_bold:"I allow APA to save my profile",
@@ -323,7 +337,7 @@ const T = {
     loads:["Connecting to live job offers","Analysing your keywords","Matching against Lyon offers","Ranking the best matches"],
     step_res:"✓ Account › ✓ Skills › 3. Results",
     res_title:"Offers found for you",
-    res_sub:"{hi}here are real offers matching: {kw} — Lyon and 20 km around.",
+    res_sub:"{hi}here are real offers matching “{kw}” — {place}.",
     res_hi:"{name}, ",
     attrib:"Jobs provided by Jobs by Adzuna · live search",
     backlink:"← Edit my keywords and search again",
@@ -339,11 +353,13 @@ const T = {
   }
 };
 // translate French server tokens when showing English
-const TOK = {"€/an":"/yr","€/h":"/hr","(estimé)":"(est.)","Temps plein":"Full-time","Temps partiel":"Part-time","CDI":"Permanent","CDD / Intérim":"Fixed-term / Temp"};
+const TOK = {"/an":"/yr","/h":"/hr","(estimé)":"(est.)","Temps plein":"Full-time","Temps partiel":"Part-time","CDI":"Permanent","CDD / Intérim":"Fixed-term / Temp"};
+// Countries Adzuna supports: [code, French name, English name]
+const CO = [["fr","France","France"],["be","Belgique","Belgium"],["ch","Suisse","Switzerland"],["de","Allemagne","Germany"],["es","Espagne","Spain"],["it","Italie","Italy"],["nl","Pays-Bas","Netherlands"],["at","Autriche","Austria"],["ie","Irlande","Ireland"],["pl","Pologne","Poland"],["gb","Royaume-Uni","United Kingdom"],["ca","Canada","Canada"],["us","États-Unis","United States"],["au","Australie","Australia"],["nz","Nouvelle-Zélande","New Zealand"],["in","Inde","India"],["sg","Singapour","Singapore"],["za","Afrique du Sud","South Africa"],["br","Brésil","Brazil"],["mx","Mexique","Mexico"]];
 function trTokens(s){ if(lang!=="en"||!s) return s; let o=String(s); for(const k in TOK) o=o.split(k).join(TOK[k]); return o; }
 
 let lang = "fr";
-const state = { name:"", email:"", mode:null, keywords:[], lastData:null, kwMode:"kw" };
+const state = { name:"", email:"", mode:null, keywords:[], lastData:null, kwMode:"kw", placeLabel:"" };
 const $ = id => document.getElementById(id);
 const t = k => (T[lang][k] ?? "");
 
@@ -354,6 +370,8 @@ function applyStatic(){
   $("r-name").placeholder=t("r_name_ph");
   $("r-email").placeholder=t("r_email_ph");
   $("kw-input").placeholder=t("kw_input_ph");
+  $("city").placeholder=t("city_ph");
+  renderCountries();
   // mode h1 with name
   $("hello").textContent = state.name ? t("mode_hello").replace("{name}",state.name) : t("mode_h1");
   // consent (bold + rest)
@@ -372,6 +390,13 @@ window.setLang = function(l){
   applyStatic();
 };
 
+function renderCountries(){
+  const sel=$("country"); if(!sel) return;
+  const cur=sel.value||"fr";
+  sel.innerHTML="";
+  CO.forEach(([code,fr,en])=>{ const o=document.createElement("option"); o.value=code; o.textContent=(lang==="en"?en:fr); sel.appendChild(o); });
+  sel.value=cur;
+}
 function show(id){
   ["s-register","s-mode","s-cv","s-kw","s-loading","s-results"].forEach(s=>$(s).classList.add("hidden"));
   $(id).classList.remove("hidden");
@@ -443,12 +468,18 @@ window.handleCV=async function(file){
 window.doSearch=async function(){
   state.keywords=state.keywords.filter(k=>k&&k.trim());
   if(state.keywords.length===0){ alert(t("need_kw")); return; }
-  const q=state.keywords.join(" "); show("s-loading");
+  const q=state.keywords.join(" ");
+  const country=$("country").value; const city=$("city").value.trim();
+  const coName=(CO.find(c=>c[0]===country)||[,"",""])[lang==="en"?2:1];
+  state.placeLabel = city ? (city + t("place_nearby")) : t("place_country")+" "+coName;
+  show("s-loading");
   let i=0; const subs=t("loads"); $("load-sub").textContent=subs[0];
   const timer=setInterval(()=>{ i=(i+1)%subs.length; $("load-sub").textContent=subs[i]; },1100);
   const minDelay=new Promise(r=>setTimeout(r,2600));
   try{
-    const req=fetch(`/.netlify/functions/jobs-adzuna?q=${encodeURIComponent(q)}&scope=lyon`).then(r=>r.json());
+    let u=`/.netlify/functions/jobs-adzuna?q=${encodeURIComponent(q)}&country=${country}`;
+    if(city) u+=`&where=${encodeURIComponent(city)}`;
+    const req=fetch(u).then(r=>r.json());
     const [data]=await Promise.all([req,minDelay]); clearInterval(timer);
     state.lastData=data; renderResults(data);
   }catch(e){ clearInterval(timer); state.lastData={__err:t("err_search")}; renderResults(state.lastData); }
@@ -464,7 +495,7 @@ function renderResults(data){
   const items=data.items||[];
   $("res-count").textContent = items.length+" "+(items.length>1?t("offers_pl"):t("offers"));
   const hi = state.name ? t("res_hi").replace("{name}",state.name) : "";
-  const subRaw = t("res_sub").replace("{hi}",hi).replace("{kw}",state.keywords.join(", "));
+  const subRaw = t("res_sub").replace("{hi}",hi).replace("{kw}",state.keywords.join(", ")).replace("{place}",state.placeLabel||"");
   $("res-sub").textContent = hi ? subRaw.charAt(0).toUpperCase()+subRaw.slice(1) : subRaw.charAt(0).toUpperCase()+subRaw.slice(1);
   const box=$("jobs"); box.innerHTML="";
   if(items.length===0){ box.innerHTML=`<div class="err">${t("none")}</div>`; return; }
