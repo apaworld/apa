@@ -16,8 +16,7 @@
   html,body{margin:0}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--ink); background:var(--bg); line-height:1.5;
-    -webkit-font-smoothing:antialiased;
+    color:var(--ink); background:var(--bg); line-height:1.5; -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
   header.top{display:flex;align-items:center;gap:12px;margin:8px 0 26px}
@@ -25,14 +24,17 @@
     display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;letter-spacing:.5px}
   .brandname{font-weight:800;font-size:20px;letter-spacing:-.2px}
   .brandname small{display:block;font-weight:500;font-size:12.5px;color:var(--muted);letter-spacing:0}
-  .demo-badge{margin-left:auto;font-size:12px;font-weight:600;color:var(--brand-ink);
-    background:var(--brand-soft);border:1px solid #dfe3fd;padding:5px 11px;border-radius:999px}
+  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .lang button{appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;font-weight:700;
+    font-size:12.5px;padding:6px 11px;color:var(--muted)}
+  .lang button.on{background:var(--brand);color:#fff}
+  .demo-badge{font-size:12px;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);
+    border:1px solid #dfe3fd;padding:5px 11px;border-radius:999px;letter-spacing:.5px}
 
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:26px}
-  .card + .card{margin-top:18px}
   h1{font-size:25px;line-height:1.2;margin:2px 0 6px;letter-spacing:-.4px}
   .lede{color:var(--muted);margin:0 0 20px;font-size:15px}
-  h2{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 14px;font-weight:700}
   label.fl{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#3b4050}
   input[type=text],input[type=email]{
     width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;font-size:15px;background:#fff;color:var(--ink)}
@@ -45,7 +47,6 @@
   .btn:active{transform:translateY(1px)}
   .btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px -6px rgba(59,78,240,.6)}
   .btn-primary:hover{background:var(--brand-ink)}
-  .btn-primary:disabled{background:#c3c7da;box-shadow:none;cursor:not-allowed}
   .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .btn-ghost:hover{border-color:#c9cde0}
   .btn-block{width:100%}
@@ -55,18 +56,16 @@
   .steps{display:flex;gap:8px;margin:0 0 22px;font-size:12.5px;color:var(--muted)}
   .steps b{color:var(--brand-ink)}
 
-  /* mode choice */
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:560px){.modes{grid-template-columns:1fr}}
   .mode{border:1.5px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;background:#fff;
-    transition:border-color .15s,box-shadow .15s,transform .05s;text-align:left}
+    transition:border-color .15s,box-shadow .15s;text-align:left}
   .mode:hover{border-color:#bcc2ea;box-shadow:var(--shadow)}
   .mode.active{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
   .mode .ico{font-size:24px;margin-bottom:8px}
   .mode h3{margin:0 0 4px;font-size:16px}
   .mode p{margin:0;font-size:13px;color:var(--muted)}
 
-  /* keyword chips */
   .chips{display:flex;flex-wrap:wrap;gap:9px;margin:4px 0 14px;min-height:8px}
   .chip{display:inline-flex;align-items:center;gap:7px;background:var(--brand-soft);color:var(--brand-ink);
     border:1px solid #dfe3fd;border-radius:999px;padding:7px 8px 7px 14px;font-size:14px;font-weight:600}
@@ -78,40 +77,33 @@
   .chip.empty{color:var(--muted);background:#f3f4f8;border-style:dashed}
   .addrow{display:flex;gap:9px;margin-top:6px}
   .addrow input{flex:1}
-  .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
   .edit-note{font-size:12.5px;color:var(--brand-ink);background:var(--brand-soft);border:1px solid #dfe3fd;
     padding:8px 12px;border-radius:10px;margin:0 0 14px;display:inline-block}
 
-  /* CV dropzone */
   .drop{border:1.5px dashed #c6cbe4;border-radius:14px;padding:30px 20px;text-align:center;background:#fafbff;cursor:pointer}
   .drop:hover{border-color:var(--brand);background:#f5f6ff}
   .drop .ico{font-size:30px}
   .drop p{margin:8px 0 0;color:var(--muted);font-size:14px}
   .fileline{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:12px;color:#2b3045}
   .fileline .dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  .lock{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
 
-  /* consent */
   .consent{display:flex;gap:12px;align-items:flex-start;background:var(--ok-soft);border:1px solid #c9ead7;
     border-radius:12px;padding:14px 16px;margin:18px 0}
   .consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--ok)}
   .consent label{font-size:13.5px;color:#215c3f;line-height:1.45}
-  .lock{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
 
-  /* searching animation */
   .searching{text-align:center;padding:40px 20px}
   .orbit{width:72px;height:72px;margin:0 auto 18px;position:relative}
-  .orbit .core{position:absolute;inset:26px;border-radius:50%;background:var(--brand);
-    animation:pulse 1.2s ease-in-out infinite}
-  .orbit .ring{position:absolute;inset:0;border:3px solid var(--brand-soft);border-top-color:var(--brand);
-    border-radius:50%;animation:spin 1s linear infinite}
+  .orbit .core{position:absolute;inset:26px;border-radius:50%;background:var(--brand);animation:pulse 1.2s ease-in-out infinite}
+  .orbit .ring{position:absolute;inset:0;border:3px solid var(--brand-soft);border-top-color:var(--brand);border-radius:50%;animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes pulse{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.1);opacity:1}}
   .searching .msg{font-size:16px;font-weight:600}
   .searching .sub{color:var(--muted);font-size:13.5px;margin-top:6px;min-height:20px}
 
-  /* results */
   .res-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
-  .res-head h2{margin:0;text-transform:none;letter-spacing:-.2px;font-size:19px;color:var(--ink);font-weight:800}
+  .res-head h2{margin:0;font-size:19px;letter-spacing:-.2px;color:var(--ink);font-weight:800}
   .count-pill{background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
   .job{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px;background:#fff;transition:box-shadow .15s}
   .job:hover{box-shadow:var(--shadow)}
@@ -136,116 +128,250 @@
 
   <header class="top">
     <div class="logo">APA</div>
-    <div class="brandname">APA<small>Assistant Personnel pour l'emploi</small></div>
-    <span class="demo-badge">DEMO</span>
+    <div class="brandname">APA<small data-k="brand_sub"></small></div>
+    <div class="right">
+      <div class="lang">
+        <button id="lng-fr" class="on" onclick="setLang('fr')">FR</button>
+        <button id="lng-en" onclick="setLang('en')">EN</button>
+      </div>
+      <span class="demo-badge">DEMO</span>
+    </div>
   </header>
 
   <!-- STEP 1 — REGISTER -->
   <section id="s-register" class="card">
-    <div class="steps"><b>1. Compte</b> › 2. Vos compétences › 3. Résultats</div>
-    <h1>Créez votre compte APA</h1>
-    <p class="lede">APA trouve pour vous des offres d'emploi réelles, à partir de vos compétences ou de votre CV.</p>
+    <div class="steps" data-k="step_reg"></div>
+    <h1 data-k="reg_h1"></h1>
+    <p class="lede" data-k="reg_lede"></p>
     <div class="row">
       <div>
-        <label class="fl" for="r-name">Prénom</label>
-        <input type="text" id="r-name" placeholder="Jean" autocomplete="off">
+        <label class="fl" for="r-name" data-k="reg_name"></label>
+        <input type="text" id="r-name" autocomplete="off">
       </div>
       <div>
-        <label class="fl" for="r-email">E-mail</label>
-        <input type="email" id="r-email" placeholder="jean@exemple.fr" autocomplete="off">
+        <label class="fl" for="r-email" data-k="reg_email"></label>
+        <input type="email" id="r-email" autocomplete="off">
       </div>
     </div>
-    <div class="lock" style="margin-top:14px">🔒 Aucune donnée n'est enregistrée sans votre confirmation explicite.</div>
-    <button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" onclick="goMode()">Créer mon compte APA →</button>
+    <div class="lock" style="margin-top:14px"><span data-k="reg_lock"></span></div>
+    <button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" data-k="reg_btn" onclick="goMode()"></button>
   </section>
 
-  <!-- STEP 2 — MODE CHOICE -->
+  <!-- STEP 2 — MODE -->
   <section id="s-mode" class="card hidden">
-    <div class="steps">✓ Compte › <b>2. Vos compétences</b> › 3. Résultats</div>
-    <h1 id="hello">Comment souhaitez-vous commencer&nbsp;?</h1>
-    <p class="lede">Deux façons de dire à APA ce que vous cherchez. Vous pourrez tout modifier.</p>
+    <div class="steps" data-k="step_mode"></div>
+    <h1 id="hello" data-k="mode_h1"></h1>
+    <p class="lede" data-k="mode_lede"></p>
     <div class="modes">
       <button class="mode" id="mode-kw" onclick="pickMode('kw')">
         <div class="ico">⌨️</div>
-        <h3>Saisir mes mots-clés</h3>
-        <p>Indiquez vos métiers et compétences, un par un.</p>
+        <h3 data-k="mode_kw_h"></h3>
+        <p data-k="mode_kw_p"></p>
       </button>
       <button class="mode" id="mode-cv" onclick="pickMode('cv')">
         <div class="ico">📄</div>
-        <h3>Importer mon CV (PDF)</h3>
-        <p>APA lit votre CV et en extrait les mots-clés.</p>
+        <h3 data-k="mode_cv_h"></h3>
+        <p data-k="mode_cv_p"></p>
       </button>
     </div>
   </section>
 
-  <!-- STEP 2b — CV UPLOAD -->
+  <!-- STEP 2b — CV -->
   <section id="s-cv" class="card hidden">
-    <div class="steps">✓ Compte › <b>2. Votre CV</b> › 3. Résultats</div>
-    <h1>Importez votre CV</h1>
-    <p class="lede">APA analyse le PDF dans votre navigateur et en extrait vos compétences. Le fichier ne quitte pas votre appareil.</p>
+    <div class="steps" data-k="step_cv"></div>
+    <h1 data-k="cv_h1"></h1>
+    <p class="lede" data-k="cv_lede"></p>
     <div class="drop" id="dropzone" onclick="document.getElementById('cv-file').click()">
       <div class="ico">📄</div>
-      <p><b>Cliquez pour choisir un CV</b> (format PDF)</p>
+      <p><b data-k="cv_drop_b"></b> <span data-k="cv_drop_fmt"></span></p>
     </div>
     <input type="file" id="cv-file" accept="application/pdf" class="hidden" onchange="handleCV(this.files[0])">
     <div id="cv-status" class="hidden"></div>
-    <button class="btn btn-ghost" style="margin-top:16px" onclick="show('s-mode')">← Retour</button>
+    <button class="btn btn-ghost" style="margin-top:16px" data-k="back" onclick="show('s-mode')"></button>
   </section>
 
-  <!-- STEP 2c — KEYWORDS (shared by both flows) -->
+  <!-- STEP 2c — KEYWORDS -->
   <section id="s-kw" class="card hidden">
-    <div class="steps">✓ Compte › <b>2. Vos compétences</b> › 3. Résultats</div>
-    <h1 id="kw-title">Vos mots-clés</h1>
-    <p class="lede" id="kw-lede">Ajoutez, modifiez ou supprimez chaque mot-clé. C'est vous qui décidez.</p>
-    <div class="edit-note">✏️ Cliquez sur un mot-clé pour le modifier · ✕ pour le retirer</div>
+    <div class="steps" data-k="step_kw"></div>
+    <h1 id="kw-title"></h1>
+    <p class="lede" id="kw-lede"></p>
+    <div class="edit-note" data-k="edit_note"></div>
     <div class="chips" id="chips"></div>
     <div class="addrow">
-      <input type="text" id="kw-input" placeholder="Ajouter un mot-clé (ex. chauffeur, cariste…)" onkeydown="if(event.key==='Enter')addKw()">
-      <button class="btn btn-ghost" onclick="addKw()">+ Ajouter</button>
+      <input type="text" id="kw-input" onkeydown="if(event.key==='Enter')addKw()">
+      <button class="btn btn-ghost" data-k="add_btn" onclick="addKw()"></button>
     </div>
-
     <div class="consent">
       <input type="checkbox" id="consent">
-      <label for="consent"><b>J'autorise APA à enregistrer mon profil</b> (prénom, e-mail et mots-clés) pour retrouver mes recherches.
-      Sans cette case cochée, APA ne sauvegarde rien — il effectue seulement la recherche, sans la conserver.</label>
+      <label for="consent" data-k="consent"></label>
     </div>
-
-    <button class="btn btn-primary btn-block btn-lg" id="search-btn" onclick="doSearch()">🔍 APA, trouve-moi un emploi</button>
-    <button class="btn btn-ghost" style="margin-top:12px" onclick="show('s-mode')">← Changer de méthode</button>
+    <button class="btn btn-primary btn-block btn-lg" data-k="search_btn" onclick="doSearch()"></button>
+    <button class="btn btn-ghost" style="margin-top:12px" data-k="change_method" onclick="show('s-mode')"></button>
   </section>
 
-  <!-- STEP 3a — SEARCHING -->
+  <!-- STEP 3a — LOADING -->
   <section id="s-loading" class="card hidden">
     <div class="searching">
       <div class="orbit"><div class="ring"></div><div class="core"></div></div>
-      <div class="msg">APA analyse vos compétences…</div>
-      <div class="sub" id="load-sub">Connexion aux offres d'emploi en temps réel</div>
+      <div class="msg" data-k="load_msg"></div>
+      <div class="sub" id="load-sub"></div>
     </div>
   </section>
 
   <!-- STEP 3b — RESULTS -->
   <section id="s-results" class="card hidden">
-    <div class="steps">✓ Compte › ✓ Compétences › <b>3. Résultats</b></div>
+    <div class="steps" data-k="step_res"></div>
     <div class="res-head">
-      <h2 id="res-title">Offres trouvées pour vous</h2>
+      <h2 data-k="res_title"></h2>
       <span class="count-pill" id="res-count"></span>
     </div>
-    <p class="lede" id="res-sub">Offres réelles correspondant à vos mots-clés, à Lyon et dans un rayon de 20 km.</p>
+    <p class="lede" id="res-sub"></p>
     <div id="jobs"></div>
-    <div class="attrib">Offres fournies par Jobs by Adzuna · recherche en direct</div>
-    <button class="backlink" onclick="show('s-kw')">← Modifier mes mots-clés et relancer</button>
+    <div class="attrib" data-k="attrib"></div>
+    <button class="backlink" data-k="backlink" onclick="show('s-kw')"></button>
   </section>
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
 <script type="module">
 import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs";
 
-const state = { name:"", email:"", mode:null, keywords:[] };
+/* ---------------- i18n ---------------- */
+const T = {
+  fr:{
+    brand_sub:"Assistant Personnel pour l'emploi",
+    step_reg:"1. Compte › 2. Vos compétences › 3. Résultats",
+    reg_h1:"Créez votre compte APA",
+    reg_lede:"APA trouve pour vous des offres d'emploi réelles, à partir de vos compétences ou de votre CV.",
+    reg_name:"Prénom", reg_email:"E-mail", r_name_ph:"Jean", r_email_ph:"jean@exemple.fr",
+    reg_lock:"🔒 Aucune donnée n'est enregistrée sans votre confirmation explicite.",
+    reg_btn:"Créer mon compte APA →",
+    step_mode:"✓ Compte › 2. Vos compétences › 3. Résultats",
+    mode_h1:"Comment souhaitez-vous commencer ?",
+    mode_hello:"Bonjour {name}, comment souhaitez-vous commencer ?",
+    mode_lede:"Deux façons de dire à APA ce que vous cherchez. Vous pourrez tout modifier.",
+    mode_kw_h:"Saisir mes mots-clés", mode_kw_p:"Indiquez vos métiers et compétences, un par un.",
+    mode_cv_h:"Importer mon CV (PDF)", mode_cv_p:"APA lit votre CV et en extrait les mots-clés.",
+    step_cv:"✓ Compte › 2. Votre CV › 3. Résultats",
+    cv_h1:"Importez votre CV",
+    cv_lede:"APA analyse le PDF dans votre navigateur et en extrait vos compétences. Le fichier ne quitte pas votre appareil.",
+    cv_drop_b:"Cliquez pour choisir un CV", cv_drop_fmt:"(format PDF)",
+    back:"← Retour",
+    step_kw:"✓ Compte › 2. Vos compétences › 3. Résultats",
+    kw_title:"Vos mots-clés",
+    kw_lede:"Ajoutez vos métiers et compétences, un par un. Vous pouvez tout modifier.",
+    kw_title_cv:"APA a lu votre CV",
+    kw_lede_cv:"Voici les mots-clés extraits de votre CV. Vérifiez-les, modifiez-les ou ajoutez-en — rien n'est définitif.",
+    edit_note:"✏️ Cliquez sur un mot-clé pour le modifier · ✕ pour le retirer",
+    kw_input_ph:"Ajouter un mot-clé (ex. chauffeur, cariste…)",
+    add_btn:"+ Ajouter",
+    consent_bold:"J'autorise APA à enregistrer mon profil",
+    consent_rest:" (prénom, e-mail et mots-clés) pour retrouver mes recherches. Sans cette case cochée, APA ne sauvegarde rien — il effectue seulement la recherche, sans la conserver.",
+    search_btn:"🔍 APA, trouve-moi un emploi",
+    change_method:"← Changer de méthode",
+    load_msg:"APA analyse vos compétences…",
+    loads:["Connexion aux offres d'emploi en temps réel","Analyse de vos mots-clés","Comparaison avec les offres de Lyon","Classement des meilleures correspondances"],
+    step_res:"✓ Compte › ✓ Compétences › 3. Résultats",
+    res_title:"Offres trouvées pour vous",
+    res_sub:"{hi}voici des offres réelles correspondant à : {kw} — Lyon et 20 km autour.",
+    res_hi:"{name}, ",
+    attrib:"Offres fournies par Jobs by Adzuna · recherche en direct",
+    backlink:"← Modifier mes mots-clés et relancer",
+    cv_analyzing:"Analyse de", cv_done_a:"CV analysé :", cv_done_b:"mots-clés extraits",
+    cv_err:"Impossible de lire ce PDF. Essayez un autre fichier ou saisissez vos mots-clés à la main.",
+    offers:"offre", offers_pl:"offres",
+    need_kw:"Ajoutez au moins un mot-clé.",
+    err_search:"La recherche n'a pas abouti. Vérifiez la connexion et réessayez.",
+    err_fetch:"APA n'a pas pu récupérer les offres",
+    err_keys:" (clés API Adzuna manquantes côté serveur)",
+    none:"Aucune offre pour ces mots-clés en ce moment. Essayez des termes plus généraux (ex. « chauffeur » au lieu de « chauffeur SPL nuit »).",
+    apply:"Voir l'offre ↗", job_fallback:"Offre d'emploi", co_fallback:"Entreprise"
+  },
+  en:{
+    brand_sub:"Your personal job assistant",
+    step_reg:"1. Account › 2. Your skills › 3. Results",
+    reg_h1:"Create your APA account",
+    reg_lede:"APA finds real job offers for you, from your skills or your CV.",
+    reg_name:"First name", reg_email:"Email", r_name_ph:"John", r_email_ph:"john@example.com",
+    reg_lock:"🔒 Nothing is saved without your explicit confirmation.",
+    reg_btn:"Create my APA account →",
+    step_mode:"✓ Account › 2. Your skills › 3. Results",
+    mode_h1:"How would you like to start?",
+    mode_hello:"Hi {name}, how would you like to start?",
+    mode_lede:"Two ways to tell APA what you're looking for. You can edit everything.",
+    mode_kw_h:"Enter my keywords", mode_kw_p:"List your roles and skills, one by one.",
+    mode_cv_h:"Upload my CV (PDF)", mode_cv_p:"APA reads your CV and extracts the keywords.",
+    step_cv:"✓ Account › 2. Your CV › 3. Results",
+    cv_h1:"Upload your CV",
+    cv_lede:"APA reads the PDF inside your browser and extracts your skills. The file never leaves your device.",
+    cv_drop_b:"Click to choose a CV", cv_drop_fmt:"(PDF format)",
+    back:"← Back",
+    step_kw:"✓ Account › 2. Your skills › 3. Results",
+    kw_title:"Your keywords",
+    kw_lede:"Add your roles and skills, one by one. You can edit everything.",
+    kw_title_cv:"APA read your CV",
+    kw_lede_cv:"Here are the keywords extracted from your CV. Check them, edit them or add more — nothing is final.",
+    edit_note:"✏️ Click a keyword to edit it · ✕ to remove it",
+    kw_input_ph:"Add a keyword (e.g. driver, warehouse…)",
+    add_btn:"+ Add",
+    consent_bold:"I allow APA to save my profile",
+    consent_rest:" (first name, email and keywords) to find my searches again. Without this box ticked, APA saves nothing — it only runs the search, without keeping it.",
+    search_btn:"🔍 APA, find me a job",
+    change_method:"← Change method",
+    load_msg:"APA is analysing your skills…",
+    loads:["Connecting to live job offers","Analysing your keywords","Matching against Lyon offers","Ranking the best matches"],
+    step_res:"✓ Account › ✓ Skills › 3. Results",
+    res_title:"Offers found for you",
+    res_sub:"{hi}here are real offers matching: {kw} — Lyon and 20 km around.",
+    res_hi:"{name}, ",
+    attrib:"Jobs provided by Jobs by Adzuna · live search",
+    backlink:"← Edit my keywords and search again",
+    cv_analyzing:"Analysing", cv_done_a:"CV analysed:", cv_done_b:"keywords extracted",
+    cv_err:"Couldn't read this PDF. Try another file or type your keywords by hand.",
+    offers:"offer", offers_pl:"offers",
+    need_kw:"Add at least one keyword.",
+    err_search:"The search failed. Check your connection and try again.",
+    err_fetch:"APA couldn't fetch the offers",
+    err_keys:" (Adzuna API keys missing on the server)",
+    none:"No offers for these keywords right now. Try broader terms (e.g. “driver” instead of “night HGV driver”).",
+    apply:"View offer ↗", job_fallback:"Job offer", co_fallback:"Company"
+  }
+};
+// translate French server tokens when showing English
+const TOK = {"€/an":"/yr","€/h":"/hr","(estimé)":"(est.)","Temps plein":"Full-time","Temps partiel":"Part-time","CDI":"Permanent","CDD / Intérim":"Fixed-term / Temp"};
+function trTokens(s){ if(lang!=="en"||!s) return s; let o=String(s); for(const k in TOK) o=o.split(k).join(TOK[k]); return o; }
 
+let lang = "fr";
+const state = { name:"", email:"", mode:null, keywords:[], lastData:null, kwMode:"kw" };
 const $ = id => document.getElementById(id);
+const t = k => (T[lang][k] ?? "");
+
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-k]").forEach(el=>{ const k=el.getAttribute("data-k"); if(T[lang][k]!=null) el.textContent=T[lang][k]; });
+  // special composite / placeholder fields
+  $("r-name").placeholder=t("r_name_ph");
+  $("r-email").placeholder=t("r_email_ph");
+  $("kw-input").placeholder=t("kw_input_ph");
+  // mode h1 with name
+  $("hello").textContent = state.name ? t("mode_hello").replace("{name}",state.name) : t("mode_h1");
+  // consent (bold + rest)
+  const c=document.querySelector('label[for="consent"]');
+  c.innerHTML = `<b>${t("consent_bold")}</b>${t("consent_rest")}`;
+  // keyword title/lede depend on flow
+  $("kw-title").textContent = state.kwMode==="cv" ? t("kw_title_cv") : t("kw_title");
+  $("kw-lede").textContent  = state.kwMode==="cv" ? t("kw_lede_cv")  : t("kw_lede");
+  renderChips();
+  if(state.lastData) renderResults(state.lastData); // re-render results in new language
+}
+window.setLang = function(l){
+  lang=l;
+  $("lng-fr").classList.toggle("on",l==="fr");
+  $("lng-en").classList.toggle("on",l==="en");
+  applyStatic();
+};
+
 function show(id){
   ["s-register","s-mode","s-cv","s-kw","s-loading","s-results"].forEach(s=>$(s).classList.add("hidden"));
   $(id).classList.remove("hidden");
@@ -254,188 +380,116 @@ function show(id){
 window.show = show;
 
 window.goMode = function(){
-  state.name = $("r-name").value.trim();
-  state.email = $("r-email").value.trim();
-  if(state.name) $("hello").textContent = `Bonjour ${state.name}, comment souhaitez-vous commencer ?`;
+  state.name=$("r-name").value.trim(); state.email=$("r-email").value.trim();
+  $("hello").textContent = state.name ? t("mode_hello").replace("{name}",state.name) : t("mode_h1");
   show("s-mode");
 };
-
 window.pickMode = function(m){
-  state.mode = m;
-  $("mode-kw").classList.toggle("active", m==="kw");
-  $("mode-cv").classList.toggle("active", m==="cv");
-  if(m==="kw"){
-    if(state.keywords.length===0) state.keywords = [];
-    $("kw-title").textContent = "Vos mots-clés";
-    $("kw-lede").textContent = "Ajoutez vos métiers et compétences, un par un. Vous pouvez tout modifier.";
-    renderChips();
-    show("s-kw");
-  } else {
-    show("s-cv");
-  }
+  state.mode=m;
+  $("mode-kw").classList.toggle("active",m==="kw");
+  $("mode-cv").classList.toggle("active",m==="cv");
+  if(m==="kw"){ state.kwMode="kw"; $("kw-title").textContent=t("kw_title"); $("kw-lede").textContent=t("kw_lede"); renderChips(); show("s-kw"); }
+  else show("s-cv");
 };
 
-/* ---------- editable chips ---------- */
+/* chips */
 function renderChips(){
-  const box = $("chips");
-  box.innerHTML = "";
-  if(state.keywords.length===0){
-    box.innerHTML = '<span class="chip empty">Aucun mot-clé pour l\'instant — ajoutez-en ci-dessous</span>';
-    return;
-  }
+  const box=$("chips"); if(!box) return; box.innerHTML="";
+  if(state.keywords.length===0){ const e=document.createElement("span"); e.className="chip empty";
+    e.textContent = lang==="en" ? "No keyword yet — add one below" : "Aucun mot-clé pour l'instant — ajoutez-en ci-dessous"; box.appendChild(e); return; }
   state.keywords.forEach((kw,i)=>{
-    const c = document.createElement("span");
-    c.className = "chip";
-    const inp = document.createElement("input");
-    inp.type="text"; inp.value=kw; inp.size=Math.max(kw.length,3);
-    inp.oninput = ()=>{ inp.size=Math.max(inp.value.length,3); state.keywords[i]=inp.value; };
-    inp.onblur = ()=>{ if(!inp.value.trim()){ state.keywords.splice(i,1); renderChips(); } };
-    const x = document.createElement("button");
-    x.className="x"; x.textContent="✕"; x.title="Retirer";
-    x.onclick = ()=>{ state.keywords.splice(i,1); renderChips(); };
-    c.appendChild(inp); c.appendChild(x);
-    box.appendChild(c);
+    const c=document.createElement("span"); c.className="chip";
+    const inp=document.createElement("input"); inp.type="text"; inp.value=kw; inp.size=Math.max(kw.length,3);
+    inp.oninput=()=>{ inp.size=Math.max(inp.value.length,3); state.keywords[i]=inp.value; };
+    inp.onblur=()=>{ if(!inp.value.trim()){ state.keywords.splice(i,1); renderChips(); } };
+    const x=document.createElement("button"); x.className="x"; x.textContent="✕";
+    x.onclick=()=>{ state.keywords.splice(i,1); renderChips(); };
+    c.appendChild(inp); c.appendChild(x); box.appendChild(c);
   });
 }
-window.addKw = function(){
-  const v = $("kw-input").value.trim();
-  if(!v) return;
-  // allow comma-separated bulk add
+window.addKw=function(){
+  const v=$("kw-input").value.trim(); if(!v) return;
   v.split(",").map(s=>s.trim()).filter(Boolean).forEach(k=>{ if(!state.keywords.includes(k)) state.keywords.push(k); });
-  $("kw-input").value="";
-  renderChips();
+  $("kw-input").value=""; renderChips();
 };
 
-/* ---------- CV parsing ---------- */
-const STOP = new Set(("le la les un une des de du et à a au aux en pour par avec sur dans ou où que qui ne pas plus " +
-"je tu il elle nous vous ils elles mon ma mes ton ta tes son sa ses notre votre leur ce cette ces se sa " +
-"the and for with you your our are was from this that have has will can etc cv curriculum vitae email mail tel " +
-"téléphone adresse ans an né née france lyon paris www http https com fr gmail").split(/\s+/));
-// job/skill vocabulary that we promote if present
-const PROMOTE = ["chauffeur","livreur","cariste","magasinier","préparateur","vendeur","vendeuse","serveur","serveuse",
-"cuisinier","commis","plombier","électricien","maçon","peintre","menuisier","soudeur","technicien","mécanicien",
-"développeur","informatique","comptable","assistant","assistante","secrétaire","commercial","commerciale","manager",
-"infirmier","infirmière","aide-soignant","aide soignant","auxiliaire","agent","sécurité","nettoyage","ménage",
-"logistique","transport","manutention","caces","permis","soudure","accueil","réception","caissier","caissière",
-"coiffeur","esthéticienne","boulanger","pâtissier","boucher","jardinier","paysagiste","grutier","conducteur",
-"anglais","espagnol","word","excel","python","javascript","photoshop","comptabilité","vente","management"];
-
+/* CV */
+const STOP=new Set(("le la les un une des de du et à a au aux en pour par avec sur dans ou où que qui ne pas plus je tu il elle nous vous ils elles mon ma mes ton ta tes son sa ses notre votre leur ce cette ces se the and for with you your our are was from this that have has will can etc cv curriculum vitae email mail tel téléphone adresse ans an né née france lyon paris www http https com fr gmail").split(/\s+/));
+const PROMOTE=["chauffeur","livreur","cariste","magasinier","préparateur","vendeur","vendeuse","serveur","serveuse","cuisinier","commis","plombier","électricien","maçon","peintre","menuisier","soudeur","technicien","mécanicien","développeur","informatique","comptable","assistant","assistante","secrétaire","commercial","commerciale","manager","infirmier","infirmière","auxiliaire","agent","sécurité","nettoyage","ménage","logistique","transport","manutention","caces","permis","soudure","accueil","réception","caissier","caissière","coiffeur","boulanger","pâtissier","boucher","jardinier","paysagiste","grutier","conducteur","anglais","espagnol","word","excel","python","javascript","photoshop","comptabilité","vente","management"];
 async function extractText(file){
-  const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
-  let text="";
-  for(let p=1;p<=pdf.numPages;p++){
-    const page = await pdf.getPage(p);
-    const content = await page.getTextContent();
-    text += " " + content.items.map(i=>i.str).join(" ");
-  }
+  const buf=await file.arrayBuffer(); const pdf=await pdfjsLib.getDocument({data:buf}).promise; let text="";
+  for(let p=1;p<=pdf.numPages;p++){ const page=await pdf.getPage(p); const c=await page.getTextContent(); text+=" "+c.items.map(i=>i.str).join(" "); }
   return text;
 }
 function keywordsFromText(text){
-  const low = " " + text.toLowerCase() + " ";
-  const found = [];
-  // 1) promoted vocabulary
-  for(const term of PROMOTE){
-    if(low.includes(" "+term+" ") || low.includes(" "+term+",") || low.includes(" "+term+".")){
-      if(!found.includes(term)) found.push(term);
-    }
-  }
-  // 2) frequent meaningful words as a fallback
-  const freq = {};
-  (text.toLowerCase().match(/[a-zàâäéèêëîïôöùûüç]{4,}/g)||[]).forEach(w=>{
-    if(STOP.has(w)) return; freq[w]=(freq[w]||0)+1;
-  });
-  Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([w,n])=>{
-    if(n>=2 && !found.includes(w) && found.length<12) found.push(w);
-  });
+  const low=" "+text.toLowerCase()+" "; const found=[];
+  for(const term of PROMOTE){ if(low.includes(" "+term+" ")||low.includes(" "+term+",")||low.includes(" "+term+".")){ if(!found.includes(term)) found.push(term); } }
+  const freq={}; (text.toLowerCase().match(/[a-zàâäéèêëîïôöùûüç]{4,}/g)||[]).forEach(w=>{ if(STOP.has(w))return; freq[w]=(freq[w]||0)+1; });
+  Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([w,n])=>{ if(n>=2&&!found.includes(w)&&found.length<12) found.push(w); });
   return found.slice(0,12);
 }
-
-window.handleCV = async function(file){
-  if(!file) return;
-  const st = $("cv-status");
-  st.className = "fileline"; st.classList.remove("hidden");
-  st.innerHTML = `<span class="dot" style="background:#b4690e"></span> Analyse de <b>&nbsp;${file.name}</b>&nbsp;…`;
+window.handleCV=async function(file){
+  if(!file) return; const st=$("cv-status"); st.className="fileline"; st.classList.remove("hidden");
+  st.innerHTML=`<span class="dot" style="background:#b4690e"></span> ${t("cv_analyzing")} <b>&nbsp;${file.name}</b>&nbsp;…`;
   try{
-    const text = await extractText(file);
-    const kws = keywordsFromText(text);
-    state.keywords = kws.length ? kws : [];
-    state.mode = "cv";
-    st.innerHTML = `<span class="dot"></span> CV analysé : <b>&nbsp;${kws.length} mots-clés&nbsp;</b> extraits`;
-    setTimeout(()=>{
-      $("kw-title").textContent = "APA a lu votre CV";
-      $("kw-lede").textContent = "Voici les mots-clés extraits de votre CV. Vérifiez-les, modifiez-les ou ajoutez-en — rien n'est définitif.";
-      renderChips();
-      show("s-kw");
-    }, 650);
-  }catch(e){
-    st.className="err"; st.textContent = "Impossible de lire ce PDF. Essayez un autre fichier ou saisissez vos mots-clés à la main.";
-  }
+    const text=await extractText(file); const kws=keywordsFromText(text);
+    state.keywords=kws; state.mode="cv"; state.kwMode="cv";
+    st.innerHTML=`<span class="dot"></span> ${t("cv_done_a")} <b>&nbsp;${kws.length} ${t("cv_done_b")}&nbsp;</b>`;
+    setTimeout(()=>{ $("kw-title").textContent=t("kw_title_cv"); $("kw-lede").textContent=t("kw_lede_cv"); renderChips(); show("s-kw"); },650);
+  }catch(e){ st.className="err"; st.textContent=t("cv_err"); }
 };
 
-/* ---------- search ---------- */
-const loadMsgs = ["Connexion aux offres d'emploi en temps réel","Analyse de vos mots-clés","Comparaison avec les offres de Lyon","Classement des meilleures correspondances"];
-window.doSearch = async function(){
-  state.keywords = state.keywords.filter(k=>k && k.trim());
-  if(state.keywords.length===0){ alert("Ajoutez au moins un mot-clé."); return; }
-  const q = state.keywords.join(" ");
-  show("s-loading");
-  let i=0; const timer=setInterval(()=>{ i=(i+1)%loadMsgs.length; $("load-sub").textContent=loadMsgs[i]; },1100);
-
-  const minDelay = new Promise(r=>setTimeout(r,2600)); // UX: let the animation breathe
+/* search */
+window.doSearch=async function(){
+  state.keywords=state.keywords.filter(k=>k&&k.trim());
+  if(state.keywords.length===0){ alert(t("need_kw")); return; }
+  const q=state.keywords.join(" "); show("s-loading");
+  let i=0; const subs=t("loads"); $("load-sub").textContent=subs[0];
+  const timer=setInterval(()=>{ i=(i+1)%subs.length; $("load-sub").textContent=subs[i]; },1100);
+  const minDelay=new Promise(r=>setTimeout(r,2600));
   try{
-    const req = fetch(`/.netlify/functions/jobs-adzuna?q=${encodeURIComponent(q)}&scope=lyon`).then(r=>r.json());
-    const [data] = await Promise.all([req, minDelay]);
-    clearInterval(timer);
-    renderResults(data);
-  }catch(e){
-    clearInterval(timer);
-    renderError("La recherche n'a pas abouti. Vérifiez la connexion et réessayez.");
-  }
+    const req=fetch(`/.netlify/functions/jobs-adzuna?q=${encodeURIComponent(q)}&scope=lyon`).then(r=>r.json());
+    const [data]=await Promise.all([req,minDelay]); clearInterval(timer);
+    state.lastData=data; renderResults(data);
+  }catch(e){ clearInterval(timer); state.lastData={__err:t("err_search")}; renderResults(state.lastData); }
 };
 
-function renderError(msg){
-  show("s-results");
-  $("res-count").textContent="";
-  $("res-sub").textContent="";
-  $("jobs").innerHTML = `<div class="err">${msg}</div>`;
-}
 function renderResults(data){
   show("s-results");
+  if(data && data.__err){ $("res-count").textContent=""; $("res-sub").textContent=""; $("jobs").innerHTML=`<div class="err">${data.__err}</div>`; return; }
   if(!data || data.ok===false){
-    const hint = data && data.missing ? " (clés API Adzuna manquantes côté serveur)" : "";
-    renderError("APA n'a pas pu récupérer les offres"+hint+". "+((data&&data.error)||""));
-    return;
+    const hint=data&&data.missing?t("err_keys"):""; $("res-count").textContent=""; $("res-sub").textContent="";
+    $("jobs").innerHTML=`<div class="err">${t("err_fetch")}${hint}. ${(data&&data.error)||""}</div>`; return;
   }
-  const items = data.items || [];
-  $("res-count").textContent = items.length + " offre" + (items.length>1?"s":"");
-  const name = state.name ? state.name+", v" : "V";
-  $("res-sub").textContent = `${name}oici des offres réelles correspondant à : ${state.keywords.join(", ")} — Lyon et 20 km autour.`;
-  const box = $("jobs"); box.innerHTML="";
-  if(items.length===0){
-    box.innerHTML = `<div class="err">Aucune offre pour ces mots-clés en ce moment. Essayez des termes plus généraux (ex. « chauffeur » au lieu de « chauffeur SPL nuit »).</div>`;
-    return;
-  }
+  const items=data.items||[];
+  $("res-count").textContent = items.length+" "+(items.length>1?t("offers_pl"):t("offers"));
+  const hi = state.name ? t("res_hi").replace("{name}",state.name) : "";
+  const subRaw = t("res_sub").replace("{hi}",hi).replace("{kw}",state.keywords.join(", "));
+  $("res-sub").textContent = hi ? subRaw.charAt(0).toUpperCase()+subRaw.slice(1) : subRaw.charAt(0).toUpperCase()+subRaw.slice(1);
+  const box=$("jobs"); box.innerHTML="";
+  if(items.length===0){ box.innerHTML=`<div class="err">${t("none")}</div>`; return; }
   items.forEach(j=>{
-    const e = j.extra||{};
-    const tags=[];
-    if(e.salary) tags.push(`<span class="tag sal">💶 ${e.salary}</span>`);
-    if(e.contract) tags.push(`<span class="tag">${e.contract}</span>`);
-    if(e.category) tags.push(`<span class="tag">${e.category}</span>`);
-    const d = j.date ? new Date(j.date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}) : "";
-    const card = document.createElement("div");
-    card.className="job";
-    card.innerHTML = `
-      <h3>${esc(j.title||"Offre d'emploi")}</h3>
-      <p class="co"><b>${esc(j.subtitle||"Entreprise")}</b> · ${esc(j.location||"Lyon")}${d?` · ${d}`:""}</p>
+    const e=j.extra||{}; const tags=[];
+    if(e.salary) tags.push(`<span class="tag sal">💶 ${esc(trTokens(e.salary))}</span>`);
+    if(e.contract) tags.push(`<span class="tag">${esc(trTokens(e.contract))}</span>`);
+    if(e.category) tags.push(`<span class="tag">${esc(e.category)}</span>`);
+    const d=j.date?new Date(j.date).toLocaleDateString(lang==="en"?"en-GB":"fr-FR",{day:"numeric",month:"short"}):"";
+    const card=document.createElement("div"); card.className="job";
+    card.innerHTML=`
+      <h3>${esc(j.title||t("job_fallback"))}</h3>
+      <p class="co"><b>${esc(j.subtitle||t("co_fallback"))}</b> · ${esc(j.location||"Lyon")}${d?` · ${d}`:""}</p>
       ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
       ${e.summary?`<p class="sum">${esc(e.summary)}</p>`:""}
-      ${j.url?`<a class="apply" href="${encodeURI(j.url)}" target="_blank" rel="noopener">Voir l'offre ↗</a>`:""}
-    `;
+      ${j.url?`<a class="apply" href="${encodeURI(j.url)}" target="_blank" rel="noopener">${t("apply")}</a>`:""}`;
     box.appendChild(card);
   });
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* register: Enter submits */
+["r-name","r-email"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); goMode(); } }));
+
+applyStatic(); // initial render
 </script>
 </body>
 </html>
