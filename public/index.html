@@ -94,6 +94,9 @@
   .dd-row input{width:16px;height:16px;accent-color:var(--brand);margin:0}
   .hint{font-size:12px;color:var(--muted);margin-top:6px}
   input:disabled{background:#f3f4f8;color:#9aa0b0;cursor:not-allowed}
+  .field-err{color:#c0392b;font-size:12.5px;margin-top:6px;display:none}
+  .field-err.show{display:block}
+  input.input-bad{border-color:#e06666;box-shadow:0 0 0 3px #fbe3e3}
   .drop{border:1.5px dashed #c6cbe4;border-radius:14px;padding:30px 20px;text-align:center;background:#fafbff;cursor:pointer}
   .drop:hover{border-color:var(--brand);background:#f5f6ff}
   .drop .ico{font-size:30px}
@@ -160,11 +163,13 @@
     <div class="row">
       <div>
         <label class="fl" for="r-name" data-k="reg_name"></label>
-        <input type="text" id="r-name" autocomplete="off">
+        <input type="text" id="r-name" autocomplete="off" oninput="clrErr('r-name','name-err')">
+        <div class="field-err" id="name-err"></div>
       </div>
       <div>
         <label class="fl" for="r-email" data-k="reg_email"></label>
-        <input type="email" id="r-email" autocomplete="off">
+        <input type="email" id="r-email" autocomplete="off" oninput="clrErr('r-email','email-err')">
+        <div class="field-err" id="email-err"></div>
       </div>
     </div>
     <div class="lock" style="margin-top:14px"><span data-k="reg_lock"></span></div>
@@ -465,10 +470,20 @@ function show(id){
 }
 window.show = show;
 
+function setErr(inputId, errId, msg){
+  const inp=$(inputId), err=$(errId);
+  inp.classList.add("input-bad"); err.textContent=msg; err.classList.add("show");
+}
+window.clrErr = function(inputId, errId){
+  $(inputId).classList.remove("input-bad"); $(errId).classList.remove("show");
+};
 window.goMode = function(){
   const name=$("r-name").value.trim(); const email=$("r-email").value.trim();
-  if(!name){ alert(t("need_name")); $("r-name").focus(); return; }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ alert(t("bad_email")); $("r-email").focus(); return; }
+  clrErr("r-name","name-err"); clrErr("r-email","email-err");
+  let ok=true;
+  if(!name){ setErr("r-name","name-err",t("need_name")); ok=false; }
+  if(!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)){ setErr("r-email","email-err",t("bad_email")); ok=false; }
+  if(!ok){ (!name?$("r-name"):$("r-email")).focus(); return; }
   state.name=name; state.email=email;
   $("hello").textContent = state.name ? t("mode_hello").replace("{name}",state.name) : t("mode_h1");
   show("s-mode");
