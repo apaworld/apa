@@ -4,3 +4,9 @@
 
 [functions]
   node_bundler = "esbuild"
+
+# Always revalidate the HTML so visitors get the latest version (no stale cache)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
