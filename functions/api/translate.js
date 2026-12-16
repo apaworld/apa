@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
-        { role: "system", content: `You translate job search keywords from ${NAMES[from]} to ${NAMES[to]}. Use the words employers use in job ads in that language. Answer with the translated keywords only: no quotes, no explanation, at most 6 words.` },
+        { role: "system", content: `You translate job search keywords from ${NAMES[from]} to ${NAMES[to]}. Use the words employers use in job ads in that language. Give ONE translation only (the most common job title, not several), with no quotes and no explanation, at most 4 words.` },
         { role: "user", content: text }
       ],
       max_tokens: 20, temperature: 0
