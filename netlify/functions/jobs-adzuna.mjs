@@ -61,6 +61,17 @@ export default async (req) => {
   const p = new URLSearchParams({
     app_id: id, app_key: key, results_per_page: "20", what: q, "content-type": "application/json", sort_by: "date"
   });
+  // Filters (whitelisted values only)
+  const contract = url.searchParams.get("contract");          // permanent | contract
+  if (contract === "permanent") p.set("permanent", "1"); else if (contract === "contract") p.set("contract", "1");
+  const hours = url.searchParams.get("hours");                // full_time | part_time
+  if (hours === "full_time") p.set("full_time", "1"); else if (hours === "part_time") p.set("part_time", "1");
+  const days = parseInt(url.searchParams.get("max_days_old") || "", 10);
+  if (days >= 1 && days <= 365) p.set("max_days_old", String(days));
+  const sort = url.searchParams.get("sort");                  // date | salary | relevance
+  if (["date", "salary", "relevance"].includes(sort)) p.set("sort_by", sort);
+  const per = parseInt(url.searchParams.get("per_page") || "", 10);
+  if (per >= 1 && per <= 50) p.set("results_per_page", String(per));
   if (where) { p.set("where", where); p.set("distance", distance); }
   else if (!url.searchParams.has("country") && scope.key === "lyon") { p.set("where", "Lyon"); p.set("distance", "20"); } // legacy default
 
