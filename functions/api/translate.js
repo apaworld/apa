@@ -2,7 +2,10 @@
 // Translates a short job search (keywords) into the language of the chosen country.
 // Uses Cloudflare Workers AI (binding named AI, free daily quota). Nothing is stored.
 const ALLOWED = new Set(["https://apaworld.org", "https://www.apaworld.org", "https://demo.apaworld.org"]);
-const LANGS = new Set(["en", "fr", "de", "es", "it", "nl", "pl", "pt", "zh", "ar"]);
+const NAMES = { en: "English", fr: "French", de: "German", es: "Spanish", it: "Italian", nl: "Dutch", pl: "Polish", pt: "Portuguese", zh: "Chinese", ar: "Arabic" };
+const LANGS = new Set(Object.keys(NAMES));
+// First line only, no quotes or trailing dot, short.
+const clean = (x) => String(x || "").split("\n")[0].replace(/["«»“”]/g, "").replace(/\.$/, "").replace(/\s+/g, " ").trim().slice(0, 60);
 
 function reply(body, status, origin) {
   const h = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -19,12 +22,23 @@ export async function onRequestGet({ request, env }) {
   if (!text || !LANGS.has(from) || !LANGS.has(to)) return reply({ ok: false, error: "Need text, from, to" }, 400, origin);
   if (from === to) return reply({ ok: true, text }, 200, origin);
   if (!env.AI) return reply({ ok: false, error: "AI binding missing" }, 503, origin);
+  // 1) A chat model that knows job titles ("informaticien" → "IT technician", not "computerized").
+  try {
+    const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+      messages: [
+        { role: "system", content: `You translate job search keywords from ${NAMES[from]} to ${NAMES[to]}. Use the words employers use in job ads in that language. Answer with the translated keywords only: no quotes, no explanation, at most 6 words.` },
+        { role: "user", content: text }
+      ],
+      max_tokens: 20, temperature: 0
+    });
+    const out = clean(r && r.response);
+    if (out) return reply({ ok: true, text: out }, 200, origin);
+  } catch (e) { /* fall back below */ }
+  // 2) Fallback: plain translation model.
   try {
     const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: from, target_lang: to });
-    const out = String((r && r.translated_text) || "").replace(/\s+/g, " ").trim().slice(0, 100);
-    if (!out) return reply({ ok: false, error: "No translation" }, 502, origin);
-    return reply({ ok: true, text: out }, 200, origin);
-  } catch (e) {
-    return reply({ ok: false, error: "Translation failed" }, 502, origin);
-  }
+    const out = clean(r && r.translated_text);
+    if (out) return reply({ ok: true, text: out }, 200, origin);
+  } catch (e) { /* below */ }
+  return reply({ ok: false, error: "Translation failed" }, 502, origin);
 }
