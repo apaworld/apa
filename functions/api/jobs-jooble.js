@@ -23,10 +23,9 @@ export async function onRequestGet({ request, env }) {
 
   const body = { keywords: q, page: String(page), ResultOnPage: "20" };
   if (where) body.location = where;
-  // Jooble accepts only these radius values (km): 0, 4, 8, 16, 26, 40, 80. Any other value returns 0 offers.
-  // APA's choices map to the nearest LARGER Jooble value, so no nearby offer is missed.
-  const JR = { 5: "8", 10: "16", 25: "26", 50: "80", 100: "80" };
-  if (JR[radius]) body.radius = JR[radius];
+  // No radius sent: live test 16/12/2026 — with ANY radius (even Jooble's documented "26") Lyon gave 0 offers;
+  // without radius, Jooble searches the city area itself and returns offers.
+  void radius;
 
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000);
   try {
