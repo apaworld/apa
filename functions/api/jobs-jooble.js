@@ -23,7 +23,10 @@ export async function onRequestGet({ request, env }) {
 
   const body = { keywords: q, page: String(page), ResultOnPage: "20" };
   if (where) body.location = where;
-  if ([5, 10, 25, 50, 100].includes(radius)) body.radius = String(radius);
+  // Jooble accepts only these radius values (km): 0, 4, 8, 16, 26, 40, 80. Any other value returns 0 offers.
+  // APA's choices map to the nearest LARGER Jooble value, so no nearby offer is missed.
+  const JR = { 5: "8", 10: "16", 25: "26", 50: "80", 100: "80" };
+  if (JR[radius]) body.radius = JR[radius];
 
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000);
   try {
