@@ -5,19 +5,31 @@ import { getScope, result, fail, missingKeys, fetchWithTimeout, env, clip, readB
 
 const SOURCE = "jobs-adzuna";
 
-// Adzuna returns salary as annual for permanent roles, but hourly for many temp/interim roles.
-// Detect which and label in French. Below ~300 means an hourly rate, not a yearly wage.
+// Adzuna sends salary numbers WITHOUT a period (hour / month / year). We infer it from realistic ranges
+// per currency: below HOUR_MAX = hourly, below MONTH_MAX = monthly, else yearly.
+// Example bug fixed (16/12/2026): an offer at "1970 EUR MONTHLY" was shown as "1 970 €/an".
+const RANGES = { // [HOUR_MAX, MONTH_MAX] in local currency
+  EUR:[300,10000], GBP:[300,10000], USD:[300,10000], CAD:[300,10000], AUD:[300,12000], NZD:[300,12000],
+  SGD:[300,15000], CHF:[300,15000], PLN:[400,30000], ZAR:[1500,120000], BRL:[500,40000], MXN:[1500,120000], INR:[5000,400000]
+};
+const CODE = { fr:"EUR",de:"EUR",es:"EUR",it:"EUR",be:"EUR",nl:"EUR",at:"EUR",ie:"EUR",gb:"GBP",us:"USD",ca:"CAD",au:"AUD",nz:"NZD",sg:"SGD",ch:"CHF",pl:"PLN",in:"INR",za:"ZAR",br:"BRL",mx:"MXN" };
 const frNum = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-function formatSalary(j, cur = "€") {
+export function salaryPeriod(amount, code) {
+  const [h, m] = RANGES[code] || RANGES.EUR;
+  return amount < h ? "hour" : amount < m ? "month" : "year";
+}
+export function formatSalary(j, cur = "€", code = "EUR") {
   const min = j.salary_min, max = j.salary_max || j.salary_min;
   if (!min) return null;
   const est = j.salary_is_predicted === "1" ? " (estimé)" : "";
-  if (min < 300) {
+  const period = salaryPeriod(min, code);
+  if (period === "hour") {
     const lo = min.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
     const hi = max.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
     return `${lo === hi ? lo : lo + "–" + hi} ${cur}/h${est}`;
   }
-  return `${frNum(min) === frNum(max) ? frNum(min) : frNum(min) + "–" + frNum(max)} ${cur}/an${est}`;
+  const label = period === "month" ? "mois" : "an";
+  return `${frNum(min) === frNum(max) ? frNum(min) : frNum(min) + "–" + frNum(max)} ${cur}/${label}${est}`;
 }
 // Translate Adzuna's English contract fields to plain French labels.
 function frContract(j) {
@@ -65,7 +77,12 @@ export default async (req) => {
       date: j.created || null,
       url: j.redirect_url || null,
       extra: {
-        salary: formatSalary(j, cur),
+        salary: formatSalary(j, cur, CODE[country]),
+        salary_min: j.salary_min || null,
+        salary_max: j.salary_max || j.salary_min || null,
+        salary_currency: CODE[country] || null,
+        salary_period: j.salary_min ? salaryPeriod(j.salary_min, CODE[country]) : null,
+        salary_estimated: j.salary_is_predicted === "1",
         contract: frContract(j),
         category: (j.category?.label && j.category.label !== "Unknown") ? j.category.label : null,
         summary: clip(j.description, 240)
