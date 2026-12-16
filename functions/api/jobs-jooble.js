@@ -7,7 +7,7 @@ const SITES = {
   fr: { host: "fr.jooble.org", secret: "JOOBLE_KEY_FR" }    // key from fr.jooble.org (France)
 };
 const ALLOWED = new Set(["https://apaworld.org", "https://www.apaworld.org", "https://demo.apaworld.org"]);
-const clip = (s, n) => { s = String(s || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const clip = (s, n) => { s = String(s || "").replace(/<[^>]*>/g, " ").replace(/\\[nrt]/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 
 function reply(body, status, origin) {
   const h = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
