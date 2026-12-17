@@ -27,13 +27,17 @@ export async function onRequestGet({ request, env }) {
   try {
     const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
-        { role: "system", content: `A job seeker typed job search keywords, in any language (often ${NAMES[from]}). Give the job title that employers${where ? " in " + where : ""} actually use in job ads, in ${NAMES[to]}. If the keywords are already the right title, return them unchanged. Give ONE title only, the most common one, with no quotes and no explanation, at most 4 words.` },
+        { role: "system", content: `A job seeker typed job search keywords, in any language (often ${NAMES[from]}). Give the job title that employers${where ? " in " + where : ""} actually use in job ads, in ${NAMES[to]}. If the keywords are already the right title, put them first unchanged. Give the 3 most likely job titles (each at most 4 words), most likely first, separated by " | ", with no quotes, no numbering and no explanation.` },
         { role: "user", content: text }
       ],
-      max_tokens: 20, temperature: 0
+      max_tokens: 40, temperature: 0
     });
-    const out = clean(r && r.response);
-    if (out) return reply({ ok: true, text: out }, 200, origin);
+    const seen = new Set(), alts = [];
+    for (const part of String((r && r.response) || "").split("\n")[0].split("|")) {
+      const t = clean(part).replace(/^\d+[.)]\s*/, ""); const k = t.toLowerCase();
+      if (t && t.split(" ").length <= 5 && !seen.has(k)) { seen.add(k); alts.push(t); }
+    }
+    if (alts.length) return reply({ ok: true, text: alts[0], alts: alts.slice(0, 3) }, 200, origin);
   } catch (e) { /* fall back below */ }
   // 2) Fallback: plain translation model.
   try {
