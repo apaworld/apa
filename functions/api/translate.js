@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
-        { role: "system", content: `A job seeker typed job search keywords, in any language (often ${NAMES[from]}). Give the job title that employers${where ? " in " + where : ""} actually use in job ads, in ${NAMES[to]}. If the keywords are already the right title, put them first unchanged. Give the 3 most likely job titles (each at most 4 words), most likely first, separated by " | ", with no quotes, no numbering and no explanation.` },
+        { role: "system", content: `A job seeker typed job search keywords, in any language (often ${NAMES[from]}). Give the job title that employers${where ? " in " + where : ""} actually use in job ads, in ${NAMES[to]}. Every title MUST be in ${NAMES[to]}; keep the typed words only if they are already a ${NAMES[to]} job title. Give the 3 most likely job titles (each at most 4 words), most likely first, separated by " | ", with no quotes, no numbering and no explanation.` },
         { role: "user", content: text }
       ],
       max_tokens: 40, temperature: 0
@@ -35,7 +35,9 @@ export async function onRequestGet({ request, env }) {
     const seen = new Set(), alts = [];
     for (const part of String((r && r.response) || "").split("\n")[0].split("|")) {
       const t = clean(part).replace(/^\d+[.)]\s*/, ""); const k = t.toLowerCase();
-      if (t && t.split(" ").length <= 5 && !seen.has(k)) { seen.add(k); alts.push(t); }
+      if (!t || t.split(" ").length > 5 || seen.has(k)) continue;
+      if (from !== to && k === text.toLowerCase()) continue;   // the typed word in another language (e.g. "Informaticien" for the USA) is not a title there
+      seen.add(k); alts.push(t);
     }
     if (alts.length) return reply({ ok: true, text: alts[0], alts: alts.slice(0, 3) }, 200, origin);
   } catch (e) { /* fall back below */ }
