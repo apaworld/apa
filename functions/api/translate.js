@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: GET /api/translate?text=informaticien&from=fr&to=en
+// Cloudflare Pages Function: GET /api/translate?text=informaticien&from=fr&to=en&country=us
 // Translates a short job search (keywords) into the language of the chosen country.
 // Uses Cloudflare Workers AI (binding named AI, free daily quota). Nothing is stored.
 const ALLOWED = new Set(["https://apaworld.org", "https://www.apaworld.org", "https://demo.apaworld.org"]);
@@ -20,13 +20,14 @@ export async function onRequestGet({ request, env }) {
   const from = (url.searchParams.get("from") || "").toLowerCase();
   const to = (url.searchParams.get("to") || "").toLowerCase();
   if (!text || !LANGS.has(from) || !LANGS.has(to)) return reply({ ok: false, error: "Need text, from, to" }, 400, origin);
-  if (from === to) return reply({ ok: true, text }, 200, origin);
+  const country = String(url.searchParams.get("country") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
+  let where = ""; try { where = country ? new Intl.DisplayNames(["en"], { type: "region" }).of(country) : ""; } catch (e) {}
   if (!env.AI) return reply({ ok: false, error: "AI binding missing" }, 503, origin);
   // 1) A chat model that knows job titles ("informaticien" → "IT technician", not "computerized").
   try {
     const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
-        { role: "system", content: `You translate job search keywords from ${NAMES[from]} to ${NAMES[to]}. Use the words employers use in job ads in that language. Give ONE translation only (the most common job title, not several), with no quotes and no explanation, at most 4 words.` },
+        { role: "system", content: `A job seeker typed job search keywords, in any language (often ${NAMES[from]}). Give the job title that employers${where ? " in " + where : ""} actually use in job ads, in ${NAMES[to]}. If the keywords are already the right title, return them unchanged. Give ONE title only, the most common one, with no quotes and no explanation, at most 4 words.` },
         { role: "user", content: text }
       ],
       max_tokens: 20, temperature: 0
@@ -36,6 +37,7 @@ export async function onRequestGet({ request, env }) {
   } catch (e) { /* fall back below */ }
   // 2) Fallback: plain translation model.
   try {
+    if (from === to) return reply({ ok: true, text }, 200, origin);
     const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: from, target_lang: to });
     const out = clean(r && r.translated_text);
     if (out) return reply({ ok: true, text: out }, 200, origin);
