@@ -2,7 +2,7 @@
 // Translates a short job search (keywords) into the language of the chosen country.
 // Uses Cloudflare Workers AI (binding named AI, free daily quota). Nothing is stored.
 const ALLOWED = new Set(["https://apaworld.org", "https://www.apaworld.org", "https://demo.apaworld.org"]);
-const NAMES = { en: "English", fr: "French", de: "German", es: "Spanish", it: "Italian", nl: "Dutch", pl: "Polish", pt: "Portuguese", zh: "Chinese", ar: "Arabic" };
+const NAMES = { en: "English", fr: "French", de: "German", es: "Spanish", it: "Italian", nl: "Dutch", pl: "Polish", pt: "Portuguese", zh: "Chinese", ar: "Arabic", ja: "Japanese", ko: "Korean" };
 const LANGS = new Set(Object.keys(NAMES));
 // First line only, no quotes or trailing dot, short.
 const clean = (x) => String(x || "").split("\n")[0].replace(/["«»“”]/g, "").replace(/\.$/, "").replace(/\s+/g, " ").trim().slice(0, 60);
