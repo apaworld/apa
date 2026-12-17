@@ -3,11 +3,12 @@
 // Docs: https://jooble.org/api/about  — request: POST https://<country site>/api/<key> with JSON body.
 // Jooble gives ONE KEY PER COUNTRY, each from that country's site (e.g. de.jooble.org for Germany).
 // To enable a country: get its key on <cc>.jooble.org/api/about and add Cloudflare secret JOOBLE_KEY_<CC>.
-// USA uses jooble.org with the older secret name JOOBLE_API_KEY; UK uses uk.jooble.org.
+// USA uses jooble.org with the older secret name JOOBLE_API_KEY; UK uses uk.jooble.org, Japan ja.jooble.org.
 function siteFor(cc) {
   if (cc === "us") return { host: "jooble.org", secret: "JOOBLE_API_KEY" };
   if (!/^[a-z]{2}$/.test(cc)) return null;
-  return { host: (cc === "gb" ? "uk" : cc) + ".jooble.org", secret: "JOOBLE_KEY_" + cc.toUpperCase() };
+  const HOST = { gb: "uk", jp: "ja" };   // sites whose name is not the country code (checked 17/12/2026)
+  return { host: (HOST[cc] || cc) + ".jooble.org", secret: "JOOBLE_KEY_" + cc.toUpperCase() };
 }
 const ALLOWED = new Set(["https://apaworld.org", "https://www.apaworld.org", "https://demo.apaworld.org"]);
 const clip = (s, n) => { s = String(s || "").replace(/<[^>]*>/g, " ").replace(/\\[nrt]/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
