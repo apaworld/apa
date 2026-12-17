@@ -19,6 +19,8 @@ export async function onRequestGet({ request }) {
     for (const m of xml.matchAll(/currency=['"]([A-Z]{3})['"]\s+rate=['"]([\d.]+)['"]/g)) rates[m[1]] = Number(m[2]);
     const d = /time=['"](\d{4}-\d{2}-\d{2})['"]/.exec(xml);
     if (!Object.keys(rates).length) throw new Error("no rates");
+    // Not in the ECB list but fixed to the US dollar: UAE dirham (3.6725 per USD), Saudi riyal (3.75 per USD).
+    if (rates.USD) { rates.AED = +(rates.USD * 3.6725).toFixed(4); rates.SAR = +(rates.USD * 3.75).toFixed(4); }
     return reply({ ok: true, date: d ? d[1] : null, source: "European Central Bank", rates }, 200, origin);
   } catch (e) {
     return reply({ ok: false, error: "Rates not available" }, 502, origin);
