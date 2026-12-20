@@ -1,0 +1,58 @@
+name: Weekly summary
+
+# Every Sunday: counts the last 7 days of automatic runs of
+# "Supabase keep-alive" and "Site uptime", and sends one short
+# summary to ntfy. Read-only: it changes nothing.
+
+on:
+  schedule:
+    - cron: "47 7 * * 0"   # Sunday 07:47 UTC (08:47 Paris in winter, 09:47 in summer)
+  workflow_dispatch:        # manual "Run workflow" button for testing
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count last week's runs
+        id: count
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          since=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          count() {
+            # automatic (scheduled) runs only, so manual tests are not counted
+            gh api "repos/$REPO/actions/workflows/$1/runs?event=schedule&created=>=$since&per_page=100" \
+              --jq "[.workflow_runs[] | select(.status==\"completed\")] | \"\([.[] | select(.conclusion==\"success\")] | length)/\(length)\""
+          }
+          ka=$(count supabase-keepalive.yml)
+          up=$(count site-uptime.yml)
+          echo "Keep-alive: $ka  Site uptime: $up"
+          echo "ka=$ka" >> "$GITHUB_OUTPUT"
+          echo "up=$up" >> "$GITHUB_OUTPUT"
+          ok=yes
+          for v in "$ka" "$up"; do
+            [ "${v%/*}" = "${v#*/}" ] && [ "${v#*/}" != "0" ] || ok=no
+          done
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          echo "range=$(date -u -d '7 days ago' +%d/%m/%Y) - $(date -u +%d/%m/%Y)" >> "$GITHUB_OUTPUT"
+
+      - name: Send summary to ntfy
+        env:
+          KA: ${{ steps.count.outputs.ka }}
+          UP: ${{ steps.count.outputs.up }}
+          OK: ${{ steps.count.outputs.ok }}
+          RANGE: ${{ steps.count.outputs.range }}
+        run: |
+          if [ "$OK" = "yes" ]; then
+            title="APA weekly summary: all good"; tags="white_check_mark"; prio="default"
+          else
+            title="APA weekly summary: check GitHub"; tags="warning"; prio="high"
+          fi
+          curl -s -H "Title: $title" -H "Tags: $tags" -H "Priority: $prio" \
+            -d "$RANGE | Keep-alive: $KA | Site uptime: $UP" \
+            "https://ntfy.sh/${{ secrets.NTFY_TOPIC }}"
